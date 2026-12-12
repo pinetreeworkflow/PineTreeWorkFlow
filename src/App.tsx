@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { supabase } from './lib/supabase';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
-import { DeepLinkHandler, RecoveryRedirect } from './auth/DeepLinks';
+import { AndroidBackButton, DeepLinkHandler, RecoveryRedirect } from './auth/DeepLinks';
 import { Splash } from './components/ui';
 import SetupNeeded from './screens/SetupNeeded';
 import SignIn from './screens/auth/SignIn';
@@ -13,6 +13,8 @@ import ResetPassword from './screens/auth/ResetPassword';
 import NoAccess from './screens/auth/NoAccess';
 import ErrorScreen from './screens/ErrorScreen';
 import Home from './screens/Home';
+import ProjectCalendar from './screens/project/ProjectCalendar';
+import ReportForm from './screens/project/ReportForm';
 
 /** Sign-in pages: once signed in, go to the app. */
 function PublicOnly({ children }: { children: ReactNode }) {
@@ -47,6 +49,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <DeepLinkHandler />
+        <AndroidBackButton />
         <RecoveryRedirect />
         <Routes>
           <Route path="/sign-in" element={<PublicOnly><SignIn /></PublicOnly>} />
@@ -54,6 +57,9 @@ export default function App() {
           <Route path="/forgot-password" element={<PublicOnly><ForgotPassword /></PublicOnly>} />
           <Route path="/check-email" element={<CheckEmail />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/projects/:projectId" element={<RequireAccess><ProjectCalendar /></RequireAccess>} />
+          <Route path="/projects/:projectId/new" element={<RequireAccess><ReportForm /></RequireAccess>} />
+          <Route path="/projects/:projectId/reports/:reportId/edit" element={<RequireAccess><ReportForm /></RequireAccess>} />
           <Route path="/*" element={<RequireAccess><Home /></RequireAccess>} />
         </Routes>
       </BrowserRouter>

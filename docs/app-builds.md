@@ -42,8 +42,13 @@ People install it from:
      <data android:scheme="com.pinetreeworkflow.crewreports" />
    </intent-filter>
    ```
-4. Run it on a phone with USB debugging, or in the emulator.
-5. For Google Play: **Build → Generate Signed App Bundle**, then upload the `.aab` in the [Play Console](https://play.google.com/console). Keep the signing key safe; Play App Signing is recommended.
+4. Photos record where they were taken, so add location permission to the same file, above `<application>`:
+   ```xml
+   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+   ```
+5. Run it on a phone with USB debugging, or in the emulator.
+6. For Google Play: **Build → Generate Signed App Bundle**, then upload the `.aab` in the [Play Console](https://play.google.com/console). Keep the signing key safe; Play App Signing is recommended.
 
 ## 4. iPhone without a Mac
 

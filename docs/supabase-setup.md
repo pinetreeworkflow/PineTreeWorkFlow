@@ -63,4 +63,4 @@ Use the **anon** or **publishable** key only. It's designed to be built into app
 - **Removing someone**: use the app's Team screen (it marks them inactive). Their reports and photos stay, and they lose all access at once. Don't delete people under Authentication → Users: deleting fails for anyone who has filed reports, on purpose, so history can't be lost by accident.
 - **Work types** (Control, Boundary, Staking, …) are rows in the `work_types` table. Account owners can change them; old reports keep their values.
 - **Deleting a project** deletes its reports and photo records. The image files stay in Storage, so a later cleanup job is needed if storage space matters.
-- **Checking the rules**: `npm run test:sql` runs 91 security checks against a local Postgres (needs Postgres 16+ installed). Run it after any change to the SQL.
+- **Checking the rules**: `npm run test:sql` runs 93 security checks against a local Postgres (needs Postgres 16+ installed). Run it after any change to the SQL.

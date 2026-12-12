@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth, useProfile } from '../auth/AuthProvider';
 import { ROLE_LABELS } from '../config';
-import type { Project } from '../lib/database.types';
-import { db } from '../lib/supabase';
-import { cacheGet, cachePut } from '../lib/offline/db';
+import { useProjects } from '../lib/data/reference';
 import { outboxCounts } from '../lib/offline/outbox';
 import { useSyncState } from '../lib/offline/sync';
 import { initials } from '../components/ui';
@@ -13,31 +12,9 @@ export default function Home() {
   const profile = useProfile();
   const { signOut } = useAuth();
   const sync = useSyncState(profile.id);
-  const [projects, setProjects] = useState<Project[] | null>(null);
-  const [stale, setStale] = useState(false);
+  const { data: projects, stale } = useProjects(profile.id);
   const [q, setQ] = useState('');
   const [confirmOut, setConfirmOut] = useState<number | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      const cached = await cacheGet<Project[]>('projects', profile.id);
-      if (cached && alive) setProjects(cached.data);
-      const { data, error } = await db().from('projects').select('*').eq('archived', false).order('name');
-      if (!alive) return;
-      if (error) {
-        setStale(true);
-        if (!cached) setProjects([]);
-        return;
-      }
-      setStale(false);
-      setProjects(data);
-      void cachePut('projects', profile.id, data);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [profile.id, sync.online]);
 
   async function askSignOut() {
     const { pending, failed } = await outboxCounts(profile.id);
@@ -70,11 +47,12 @@ export default function Home() {
           <div className="empty">{projects.length ? 'No projects match your search.' : 'No projects yet.'}</div>
         )}
         {shown.map((p) => (
-          <div className="row" key={p.id}>
-            <div>
+          <Link className="row" key={p.id} to={`/projects/${p.id}`}>
+            <span className="row-main">
               <b>{p.name}</b>
-            </div>
-          </div>
+            </span>
+            <span className="chev" aria-hidden="true">›</span>
+          </Link>
         ))}
       </div>
 

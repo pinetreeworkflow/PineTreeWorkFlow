@@ -134,6 +134,18 @@ select t.rows($$delete from public.reports where id = 'bbbbbbbb-0000-0000-0000-0
 select t.login(:'admin');
 select t.rows($$update public.reports set notes = 'Checked by admin' where id = 'bbbbbbbb-0000-0000-0000-000000000001'$$, 1, 'admin edits a user''s report');
 select t.rows($$select * from public.reports where id = 'bbbbbbbb-0000-0000-0000-000000000001' and updated_by = '22222222-2222-2222-2222-222222222222' and user_id = '33333333-3333-3333-3333-333333333333'$$, 1, 'server recorded the editor, author unchanged');
+-- Postgres applies the INSERT rule to upserts even when they hit an existing row,
+-- so the app saves edits with UPDATE (an "update" item in the offline queue).
+select t.blocked($$insert into public.reports (id, project_id, user_id, report_date, work_types, tasks, notes)
+              values ('bbbbbbbb-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', '2026-12-10', '{Control}', 'Set control points', 'Edited offline by admin')
+              on conflict (id) do update set work_types = excluded.work_types, tasks = excluded.tasks, notes = excluded.notes$$,
+            'an upsert cannot be used to edit someone else''s report, even by an admin');
+select t.login(:'user2');
+select t.blocked($$insert into public.reports (id, project_id, user_id, report_date, work_types, tasks)
+                   values ('bbbbbbbb-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', '2026-12-10', '{Control}', 'hijacked')
+                   on conflict (id) do update set tasks = excluded.tasks$$,
+                 'another user cannot overwrite my report with an upsert');
+select t.login(:'admin');
 
 -- ---------- notes ----------
 select t.ok($$insert into public.admin_notes (report_id, user_id, body) values ('bbbbbbbb-0000-0000-0000-000000000001', auth.uid(), 'Talk to Uma about overtime')$$, 'admin adds an admin-only note');

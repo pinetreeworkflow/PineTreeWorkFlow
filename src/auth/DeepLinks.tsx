@@ -58,3 +58,19 @@ export function RecoveryRedirect() {
   }, [recovery, pathname, navigate]);
   return null;
 }
+
+/** Android's Back button: go back a screen (closing any open sheet), or leave the app from the home screen. */
+export function AndroidBackButton() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!isNative) return;
+    const sub = CapApp.addListener('backButton', ({ canGoBack }) => {
+      if (canGoBack) navigate(-1);
+      else void CapApp.exitApp();
+    });
+    return () => {
+      void sub.then((s) => s.remove());
+    };
+  }, [navigate]);
+  return null;
+}

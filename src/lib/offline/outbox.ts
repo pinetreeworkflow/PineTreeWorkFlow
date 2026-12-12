@@ -9,9 +9,20 @@ import { localDb } from './db';
 
 type Tables = Database['public']['Tables'];
 export type QueueableTable = 'reports' | 'near_misses' | 'report_notes' | 'near_miss_notes';
+export type EditableTable = 'reports' | 'near_misses' | 'photos';
+export type DeletableTable = EditableTable | 'report_notes' | 'near_miss_notes';
 
+/**
+ * - upsert: create a row (retries update the same row). Only for your own rows:
+ *   Postgres checks the "insert" rule on every upsert, so it can't edit others' rows.
+ * - update: change an existing row (how admins edit someone else's report).
+ * - delete: remove a row, and for photos its file too.
+ * - photo:  upload a file, then create its row.
+ */
 export type OutboxOp =
   | { type: 'upsert'; table: QueueableTable; row: { id: string } & Record<string, unknown> }
+  | { type: 'update'; table: EditableTable; id: string; patch: Record<string, unknown> }
+  | { type: 'delete'; table: DeletableTable; id: string; storagePath?: string }
   | { type: 'photo'; blobKey: string; row: Tables['photos']['Insert'] & { id: string; storage_path: string } };
 
 export type OutboxItem = {
@@ -51,6 +62,38 @@ function changed(queued = false) {
 export async function enqueueUpsert(userId: string, table: QueueableTable, row: { id: string } & Record<string, unknown>): Promise<void> {
   await (await localDb()).add('outbox', { userId, queuedAt: Date.now(), attempts: 0, op: { type: 'upsert', table, row } });
   changed(true);
+}
+
+export async function enqueueUpdate(userId: string, table: EditableTable, id: string, patch: Record<string, unknown>): Promise<void> {
+  await (await localDb()).add('outbox', { userId, queuedAt: Date.now(), attempts: 0, op: { type: 'update', table, id, patch } });
+  changed(true);
+}
+
+export async function enqueueDelete(userId: string, table: DeletableTable, id: string, storagePath?: string): Promise<void> {
+  const d = await localDb();
+  // Deleting something that never left the device: just drop it from the queue.
+  for (const item of await listOutbox(userId)) {
+    const op = item.op;
+    const sameRow =
+      (op.type === 'upsert' && op.table === table && op.row.id === id) ||
+      (op.type === 'photo' && table === 'photos' && op.row.id === id) ||
+      (op.type === 'update' && op.table === table && op.id === id);
+    if (sameRow && !item.failed && item.attempts === 0) {
+      if (op.type === 'photo') await d.delete('blobs', op.blobKey);
+      await d.delete('outbox', item.seq!);
+      if (op.type !== 'update') {
+        changed();
+        return; // the row was never on the server
+      }
+    }
+  }
+  await d.add('outbox', { userId, queuedAt: Date.now(), attempts: 0, op: { type: 'delete', table, id, storagePath } });
+  changed(true);
+}
+
+/** A photo still waiting to upload, for showing it before it reaches the server. */
+export async function getQueuedBlob(key: string): Promise<Blob | undefined> {
+  return (await localDb()).get('blobs', key);
 }
 
 /** Keeps the photo file on the device until it has uploaded. */
@@ -113,6 +156,21 @@ async function send(client: Client, item: OutboxItem): Promise<void> {
     const { error, status } = await client.from(op.table).upsert(op.row as never, { onConflict: 'id' });
     if (error) throw isRetryable(error, status) ? new Retry(error.message) : new Error(error.message);
     return;
+  }
+  if (op.type === 'update') {
+    const { data, error, status } = await client.from(op.table).update(op.patch as never).eq('id', op.id).select('id');
+    if (error) throw isRetryable(error, status) ? new Retry(error.message) : new Error(error.message);
+    if (!data?.length) throw new Error('This record was deleted, or you’re no longer allowed to change it.');
+    return;
+  }
+  if (op.type === 'delete') {
+    if (op.storagePath) {
+      const rm = await client.storage.from(PHOTO_BUCKET).remove([op.storagePath]);
+      if (rm.error && isRetryable(rm.error as ErrorLike)) throw new Retry(rm.error.message);
+    }
+    const { error, status } = await client.from(op.table).delete().eq('id', op.id);
+    if (error) throw isRetryable(error, status) ? new Retry(error.message) : new Error(error.message);
+    return; // nothing deleted = already gone, which is fine
   }
   const d = await localDb();
   const blob = await d.get('blobs', op.blobKey);

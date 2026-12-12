@@ -2,7 +2,7 @@
 // the same with or without signal; the queue uploads it as soon as it can.
 
 import type { LocationSource } from './database.types';
-import { enqueuePhoto, enqueueUpsert } from './offline/outbox';
+import { enqueueDelete, enqueuePhoto, enqueueUpdate, enqueueUpsert } from './offline/outbox';
 
 export type ReportEntry = { workTypes: string[]; tasks: string; notes: string };
 export type PhotoToSave = {
@@ -45,19 +45,45 @@ export async function saveDailyReport(input: {
     });
   }
 
+  const photoIds = await queuePhotos({
+    userId: input.userId,
+    nameForFiles: input.userName,
+    projectId: input.projectId,
+    date: input.date,
+    reportId: reportIds[0] ?? null,
+    photos: input.photos,
+    now,
+  });
+  return { reportIds, photoIds };
+}
+
+/**
+ * Queue photos for upload. They're stored under the uploader's own folder
+ * (required by the storage rules); the file name uses the report author's name.
+ */
+export async function queuePhotos(input: {
+  userId: string;
+  nameForFiles: string;
+  projectId: string;
+  date: string;
+  reportId: string | null;
+  photos: PhotoToSave[];
+  now?: string;
+}): Promise<string[]> {
+  const now = input.now ?? new Date().toISOString();
   // Time in the name keeps files from two saves on the same day apart without asking the server.
   const stamp = now.slice(11, 19).replace(/:/g, '');
-  const base = photoBaseName(input.userName, input.date);
-  const photoIds: string[] = [];
+  const base = photoBaseName(input.nameForFiles, input.date);
+  const ids: string[] = [];
   for (const [i, p] of input.photos.entries()) {
     const id = crypto.randomUUID();
-    photoIds.push(id);
+    ids.push(id);
     await enqueuePhoto(
       input.userId,
       {
         id,
         project_id: input.projectId,
-        report_id: reportIds[0] ?? null,
+        report_id: input.reportId,
         user_id: input.userId,
         taken_on: input.date,
         storage_path: `${input.userId}/${id}.jpg`,
@@ -71,5 +97,27 @@ export async function saveDailyReport(input: {
       p.file,
     );
   }
-  return { reportIds, photoIds };
+  return ids;
+}
+
+/** Edit a report (yours, or anyone's if you're an admin). Saved offline-first. */
+export async function updateReport(
+  editorId: string,
+  reportId: string,
+  patch: { work_types: string[]; tasks: string; notes: string; report_date?: string },
+): Promise<void> {
+  if (!patch.work_types.length && !patch.tasks.trim()) throw new Error('Add a work type or a task.');
+  await enqueueUpdate(editorId, 'reports', reportId, { ...patch, tasks: patch.tasks.trim(), notes: patch.notes.trim() });
+}
+
+export async function deleteReport(editorId: string, reportId: string): Promise<void> {
+  await enqueueDelete(editorId, 'reports', reportId);
+}
+
+export async function updatePhotoNote(editorId: string, photoId: string, note: string): Promise<void> {
+  await enqueueUpdate(editorId, 'photos', photoId, { note: note.trim() });
+}
+
+export async function deletePhoto(editorId: string, photo: { id: string; storage_path: string }): Promise<void> {
+  await enqueueDelete(editorId, 'photos', photo.id, photo.storage_path);
 }
