@@ -1,0 +1,6 @@
+{
+  "appId": "com.pinetreeworkflow.crewreports",
+  "appName": "Crew Reports",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}
