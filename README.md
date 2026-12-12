@@ -1,0 +1,94 @@
+# Crew Daily Reports
+
+Daily reports, photos and near misses for land survey crews. One codebase runs as an installable web app (Windows, Mac, any browser) and, wrapped with Capacitor, as Android and iPhone apps for Google Play and the App Store.
+
+- **Front end**: React + TypeScript + Vite, installable as a PWA (`vite-plugin-pwa`)
+- **Back end**: Supabase: email/password sign-in, Postgres, private photo storage, row-level security
+- **Phones**: Capacitor 9 (iPhone builds on a cloud Mac service, see [docs/app-builds.md](docs/app-builds.md))
+- **Offline**: reports and photos save to the device first and upload when there's signal
+
+The original single-file prototype (the "Crew Daily Reports" artifact) is the reference for screens and features.
+
+## What's built so far
+
+- [x] Project structure, PWA setup, Capacitor config, app icons
+- [x] Database schema, row-level security and storage rules (`supabase/migrations/`), with 91 automated security checks
+- [x] Sign-in screens: sign in, create account (invite-only), forgot / reset password, check email, no access, setup-needed
+- [x] Session handling for browsers and phone apps (deep links for email links, native session storage)
+- [x] Offline upload queue for reports and photos, with tests
+- [x] Home screen: project list (works offline), upload status, sign out
+- [ ] Next: project calendar, daily report form, photo picker and map, near misses, notes, Team screen, profile, requests
+
+## Quick start
+
+1. **Set up Supabase**: follow [docs/supabase-setup.md](docs/supabase-setup.md) (create the project, run the 4 SQL files, add yourself as the first owner).
+2. **Fill in your keys**: copy `.env.example` to `.env.local` and paste your Supabase Project URL and anon / publishable key.
+3. **Run it**:
+   ```
+   npm install
+   npm run dev
+   ```
+   Open http://localhost:5173, tap **First time here? Create your account**, and sign up with the email from step 1.
+
+## Roles
+
+Enforced by the database, not just hidden in the app. Details and the exact rules are in `supabase/migrations/20261212000002_security.sql`.
+
+|  | Account owner | Admin | User |
+|---|---|---|---|
+| See projects, reports, photos, near misses | ✓ | ✓ | ✓ |
+| Create / rename projects | ✓ | ✓ | |
+| Delete projects | ✓ | | |
+| Daily reports & photos | anyone's | anyone's | own |
+| Shared notes | add; delete any | add; delete any | add; delete own |
+| Admin-only notes | ✓ | ✓ (delete own) | hidden |
+| Invite people | any role | Users only | |
+| Change roles | ✓ | | |
+| Rename / remove people | anyone | Users only | |
+| Requests inbox (suggestions) | ✓ | send | send |
+
+- **Invite-only**: an owner or admin enters a name, email and role. That person then creates their account with that email. Sign-ups from any other email are rejected by the database.
+- **Removing someone** marks them inactive: they lose access immediately, and their reports stay.
+- There's always at least one Account owner; the last one can't be demoted or removed.
+
+## How offline saving works
+
+Saving a report never waits for the network. The report rows and resized photos go into an on-device queue (IndexedDB) and upload in order when there's a connection: right away, when signal returns, when the app is reopened, and every minute. Each row gets its id on the device, so if the signal drops halfway through an upload, the retry updates the same row instead of creating a duplicate. Items the server refuses (for example, the person was removed from the team) are set aside so they don't block the rest. The app itself is cached by a service worker, so it opens with no signal once someone has signed in on that device.
+
+Code: `src/lib/offline/` (queue and auto-upload) and `src/lib/reports.ts` (saving a report).
+
+## Project layout
+
+```
+supabase/
+  migrations/        4 SQL files: tables, security, storage, team functions (run in order)
+  seed/              first_owner.sql: lets the first Account owner in
+  tests/             security checks, run against a local Postgres (npm run test:sql)
+src/
+  auth/              session + profile provider, deep links, friendly error messages
+  screens/auth/      sign-in, create account, forgot/reset password, check email, no access
+  screens/           home (project list), setup-needed, error screen
+  lib/               Supabase client, environment check, database types, photo helpers
+  lib/offline/       on-device database, upload queue, auto-sync
+  components/        form fields and small shared pieces
+public/icons/        app icons (icon.svg is the source; PNGs are generated from it)
+docs/                Supabase setup, phone/desktop builds and store notes
+capacitor.config.ts  phone app id and name (choose your real app id before adding platforms)
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run locally at http://localhost:5173 |
+| `npm run build` | Type-check and build the web app into `dist/` |
+| `npm test` | Unit tests (offline queue, environment check) |
+| `npm run test:sql` | Run the migrations on a throwaway local Postgres and check every security rule |
+| `npm run cap:sync` | Build and copy into the Android/iPhone projects |
+| `npm run cap:android` | Build, sync and open Android Studio |
+
+## Security notes
+
+- The app only ever holds the Supabase **anon / publishable** key, which is safe to ship inside apps. It refuses to start with a secret key.
+- `.env.local` is git-ignored. Store-signing keys and App Store Connect API keys belong in the build service's settings, never in this repository.
+- Photos are in private buckets; each person can only upload into their own folder.

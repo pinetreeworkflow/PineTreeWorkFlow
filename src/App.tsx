@@ -1,0 +1,62 @@
+import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { supabase } from './lib/supabase';
+import { AuthProvider, useAuth } from './auth/AuthProvider';
+import { DeepLinkHandler, RecoveryRedirect } from './auth/DeepLinks';
+import { Splash } from './components/ui';
+import SetupNeeded from './screens/SetupNeeded';
+import SignIn from './screens/auth/SignIn';
+import CreateAccount from './screens/auth/CreateAccount';
+import ForgotPassword from './screens/auth/ForgotPassword';
+import CheckEmail from './screens/auth/CheckEmail';
+import ResetPassword from './screens/auth/ResetPassword';
+import NoAccess from './screens/auth/NoAccess';
+import ErrorScreen from './screens/ErrorScreen';
+import Home from './screens/Home';
+
+/** Sign-in pages: once signed in, go to the app. */
+function PublicOnly({ children }: { children: ReactNode }) {
+  const { state } = useAuth();
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  if (state.status === 'loading') return <Splash />;
+  if (state.status !== 'signedOut') return <Navigate to={from ?? '/'} replace />;
+  return children;
+}
+
+/** App pages: need a signed-in, active team member. */
+function RequireAccess({ children }: { children: ReactNode }) {
+  const { state } = useAuth();
+  const { pathname } = useLocation();
+  switch (state.status) {
+    case 'loading':
+      return <Splash />;
+    case 'signedOut':
+      return <Navigate to="/sign-in" replace state={{ from: pathname }} />;
+    case 'noAccess':
+      return <NoAccess reason={state.reason} />;
+    case 'error':
+      return <ErrorScreen message={state.message} />;
+    case 'ready':
+      return children;
+  }
+}
+
+export default function App() {
+  if (!supabase) return <SetupNeeded />;
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <DeepLinkHandler />
+        <RecoveryRedirect />
+        <Routes>
+          <Route path="/sign-in" element={<PublicOnly><SignIn /></PublicOnly>} />
+          <Route path="/create-account" element={<PublicOnly><CreateAccount /></PublicOnly>} />
+          <Route path="/forgot-password" element={<PublicOnly><ForgotPassword /></PublicOnly>} />
+          <Route path="/check-email" element={<CheckEmail />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/*" element={<RequireAccess><Home /></RequireAccess>} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}

@@ -1,0 +1,133 @@
+/* Look and feel carried over from the prototype: iOS-style cards, purple accent, light and dark. */
+:root {
+  --bg: #fff;
+  --fg: #000;
+  --sub: #6e6e73;
+  --line: #e5e5ea;
+  --card: #f2f2f7;
+  --accent: #8b3dff;
+  --accent-soft: rgba(139, 61, 255, 0.12);
+  --danger: #d70015;
+  --danger-soft: rgba(255, 59, 48, 0.12);
+  --ok: #248a3d;
+  --ok-soft: rgba(52, 199, 89, 0.14);
+  --warn: #b25000;
+  --warn-soft: rgba(255, 149, 0, 0.14);
+  --radius: 12px;
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000;
+    --fg: #fff;
+    --sub: #98989f;
+    --line: #38383a;
+    --card: #1c1c1e;
+    --accent: #a56bff;
+    --accent-soft: rgba(165, 107, 255, 0.18);
+    --danger: #ff6961;
+    --ok: #30d158;
+    --warn: #ffb340;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+#root { max-width: 560px; margin: 0 auto; }
+a { color: var(--accent); }
+button { font: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- auth screens ---------- */
+.auth { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 20px 40px; }
+.brand { text-align: center; margin-bottom: 24px; }
+.brand img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 6px 18px rgba(139, 61, 255, 0.35); }
+.brand h1 { font-size: 26px; margin: 14px 0 4px; }
+.brand p { color: var(--sub); margin: 0; }
+.auth h2 { font-size: 22px; margin: 0 0 6px; }
+.auth .lead { color: var(--sub); margin: 0 0 18px; }
+.links { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 22px; }
+.links a, .linkbtn { color: var(--accent); text-decoration: none; font-size: 16px; background: none; border: 0; padding: 4px; cursor: pointer; }
+
+/* ---------- forms ---------- */
+.field { margin-top: 14px; }
+.field label { display: block; font-size: 13px; color: var(--sub); margin: 0 0 6px 2px; font-weight: 500; }
+.input, .field input {
+  width: 100%;
+  font: inherit;
+  font-size: 17px; /* ≥16px stops iOS from zooming in on focus */
+  color: var(--fg);
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 12px;
+  outline: none;
+}
+.field input:focus { border-color: var(--accent); }
+.field input[aria-invalid='true'] { border-color: var(--danger); }
+.hint { font-size: 13px; color: var(--sub); margin: 6px 2px 0; }
+.pw { position: relative; }
+.pw input { padding-right: 64px; }
+.pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--accent); font-size: 14px; font-weight: 600; padding: 8px; cursor: pointer; }
+
+.btn {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn.alt { background: var(--card); color: var(--accent); }
+.btn.small { display: inline-block; width: auto; margin: 0; padding: 8px 12px; font-size: 15px; border-radius: 10px; }
+
+.notice { border-radius: 10px; padding: 12px 14px; margin: 14px 0 0; font-size: 15px; }
+.notice.error { background: var(--danger-soft); color: var(--danger); }
+.notice.info { background: var(--accent-soft); color: var(--fg); }
+.notice.ok { background: var(--ok-soft); color: var(--fg); }
+.notice.warn { background: var(--warn-soft); color: var(--fg); }
+
+.spinner { width: 34px; height: 34px; border: 4px solid var(--accent-soft); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.splash { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--sub); }
+
+/* ---------- app screens ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 4px; flex-wrap: wrap; }
+.topbar h1 { font-size: 30px; margin: 0; }
+.chip { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 0; border-radius: 18px; padding: 4px 12px 4px 4px; color: var(--fg); font-size: 15px; cursor: pointer; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.role { color: var(--sub); font-size: 13px; }
+.sync { margin: 6px 16px 0; font-size: 13px; padding: 6px 10px; border-radius: 10px; display: inline-block; }
+.sync.ok { background: var(--ok-soft); }
+.sync.pending { background: var(--warn-soft); }
+.sync.failed { background: var(--danger-soft); color: var(--danger); }
+.sync.offline { background: var(--card); color: var(--sub); }
+.list { padding: 12px 16px 60px; }
+.row { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 8px; width: 100%; border: 0; color: var(--fg); text-align: left; }
+.row b { display: block; }
+.row small { color: var(--sub); }
+.empty { color: var(--sub); text-align: center; padding: 28px 12px; }
+.search { margin: 4px 16px 0; width: calc(100% - 32px); }
+
+/* ---------- dialogs ---------- */
+.dim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+.sheet { background: var(--bg); width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.sheet h3 { margin: 0 0 8px; }
+.sheet p { color: var(--sub); margin: 0; }
