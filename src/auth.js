@@ -32,7 +32,7 @@ function card(title, nodes) {
   g.replaceChildren(
     themeButton("position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px"),
     h("img", { src: "/icon.svg", alt: "", width: "84", height: "84", style: "display:block;margin:0 auto 14px;border-radius:19px" }),
-    h("h1", { text: "PineTree Workflow", style: "text-align:center;margin:0 0 4px;font-size:30px" }),
+    h("h1", { text: "PineTree Workflow", style: "text-align:center;margin:0 0 4px;font-size:calc(30px*var(--ts,1))" }),
     h("div", { text: title, style: "text-align:center;color:var(--sub);margin-bottom:22px" }),
     ...nodes
   );
@@ -42,8 +42,8 @@ function field(label, type, extra = {}) {
   const i = h("input", { type, placeholder: label, autocomplete: extra.autocomplete || "off", style: "margin-top:10px", ...extra });
   return i;
 }
-const msg = () => h("div", { style: "min-height:20px;margin-top:12px;text-align:center;font-size:14px;color:var(--sub)" });
-const link = (t, fn) => h("button", { text: t, onclick: fn, style: "background:none;border:0;color:var(--red);font:inherit;font-size:15px;cursor:pointer;padding:10px" });
+const msg = () => h("div", { style: "min-height:20px;margin-top:12px;text-align:center;font-size:calc(14px*var(--ts,1));color:var(--sub)" });
+const link = (t, fn) => h("button", { text: t, onclick: fn, style: "background:none;border:0;color:var(--red);font:inherit;font-size:calc(15px*var(--ts,1));cursor:pointer;padding:10px" });
 
 function signIn(note) {
   const em = field("Email", "email", { autocomplete: "username", value: store.get("lastEmail") });
@@ -60,7 +60,7 @@ function signIn(note) {
     h("div", { style: "display:flex;justify-content:space-between;margin-top:6px" }, [link("Create account", () => signUp()), link("Forgot password?", () => forgot())]),
     h("div", { style: "text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line, rgba(128,128,128,.25))" }, [
       h("button", { cls: "btn alt", text: "Run Demo", onclick: startDemo }),
-      h("div", { text: "Look around with sample data. No account needed.", style: "color:var(--sub);font-size:13px;margin-top:8px" })])]);
+      h("div", { text: "Look around with sample data. No account needed.", style: "color:var(--sub);font-size:calc(13px*var(--ts,1));margin-top:8px" })])]);
 }
 
 function startDemo() {
@@ -88,7 +88,7 @@ function signUp() {
     if (!data.session) { m.style.color = "var(--fg)"; m.textContent = "Check your email and tap the confirmation link, then sign in."; }
   };
   card("Create your account", [
-    inv ? h("div", { text: "You have a personal invite. It will be applied after you sign in.", style: "background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--sub)" }) : null,
+    inv ? h("div", { text: "You have a personal invite. It will be applied after you sign in.", style: "background:var(--card);border-radius:10px;padding:10px 12px;font-size:calc(14px*var(--ts,1));color:var(--sub)" }) : null,
     nm, em, pw, h("button", { cls: "btn", text: "Create account", onclick: go }), m, h("div", { style: "text-align:center" }, [link("I already have an account", () => signIn())])]);
 }
 
