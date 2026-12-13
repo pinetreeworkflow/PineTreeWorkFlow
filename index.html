@@ -73,7 +73,16 @@ textarea{min-height:70px;resize:vertical}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-<div id="gate" class="empty" style="padding:90px 24px">Signing in…</div>
+<div id="gate" class="empty" style="padding:90px 24px">Starting…</div>
+<script>
+// If the app hasn't started after a few seconds (stale cache, blocked script), show a way out instead of a stuck screen.
+setTimeout(function(){var g=document.getElementById("gate");if(!g||g.textContent!=="Starting…")return;
+g.innerHTML='<div style="max-width:320px;margin:0 auto;line-height:1.5">The app didn’t start.<br><br><button id="fixbtn" style="font:inherit;padding:12px 20px;border-radius:12px;border:0;background:#8b3dff;color:#fff;cursor:pointer">Tap to repair and reload</button><div id="fixerr" style="margin-top:14px;font-size:12px;opacity:.6"></div></div>';
+document.getElementById("fixbtn").onclick=function(){var d=function(){location.reload()};
+try{navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){return caches.keys()}).then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(d,d)}catch(e){d()}}},8000);
+window.addEventListener("error",function(e){var x=document.getElementById("fixerr");if(x)x.textContent=String(e.message||"").slice(0,160)});
+</script>
+
 <div id="home" hidden><div class="hdr" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button id="prof" class="sm" hidden aria-label="Profile" style="padding:4px 16px 4px 4px;display:flex;align-items:center;gap:10px;min-width:200px"></button><button id="themebtn" class="sm" aria-label="Switch between dark and light mode" title="Dark / light mode" style="font-size:15px;padding:6px 10px;line-height:1">✎</button></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><div style="display:flex;gap:6px;align-items:center"><button id="linkbtn" class="sm" hidden>🔗 Link</button><button id="team" class="sm" hidden>👥 Team</button></div><div id="rightbar" style="display:flex;gap:6px;align-items:center"><button id="sugbtn" class="sm" hidden>💡 Suggest</button><button id="reqbtn" class="sm" hidden style="position:relative">📥 Requests</button><button id="aibtn" class="sm" hidden>✨ AI</button></div></div></div>
 <div id="titlerow" style="display:flex;align-items:baseline;gap:12px;padding:0 16px;margin:14px 0 4px"><h1 id="homeTitle" style="margin:0;font-size:40px;font-weight:800;letter-spacing:-.5px">Projects</h1><button id="dots" class="sm" hidden style="font-size:12px;padding:4px 9px;white-space:nowrap">Edit projects</button></div>
 <div style="padding:4px 16px 8px"><input id="search" type="search" placeholder="Search projects"></div>

@@ -16,3 +16,8 @@ requireSession().then(async () => {
   }
   return import("./app.js");
 });
+
+window.addEventListener("unhandledrejection", (e) => {
+  const g = document.getElementById("gate");
+  if (g && !g.hidden && /^(Loading|Building)/.test(g.textContent)) g.textContent = "Something went wrong starting the app: " + String((e.reason && e.reason.message) || e.reason || "").slice(0, 160) + " — close this tab and open it again.";
+});
