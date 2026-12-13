@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import app from './app.config.json' with { type: 'json' };
 
 export default defineConfig({
   // React + Supabase make up most of the main file; it's cached on the device after the first visit.
@@ -15,10 +16,10 @@ export default defineConfig({
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'Crew Daily Reports',
-        short_name: 'Crew Reports',
+        name: app.fullName,
+        short_name: app.appName,
         description: 'Daily reports, photos and near misses for land survey crews.',
-        theme_color: '#8b3dff',
+        theme_color: app.themeColor,
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',
@@ -34,6 +35,7 @@ export default defineConfig({
         // never cached here; offline data goes through src/lib/offline instead.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/privacy\.html$/],
         cleanupOutdatedCaches: true,
         // Map tiles someone has looked at stay on the device for a month, so
         // maps they've seen before still show in the field.

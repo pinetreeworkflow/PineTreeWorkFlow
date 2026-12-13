@@ -1,15 +1,15 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import app from './app.config.json' with { type: 'json' };
 
-// IMPORTANT: choose your real app id before running `npx cap add android` /
-// `npx cap add ios`. It's permanent once the app is on the stores. Use a reverse
-// domain you control, e.g. com.yourcompany.crewreports. If you change it, also
-// change NATIVE_URL_SCHEME in src/config.ts to the same value.
+// The app id, name and version live in app.config.json, the one place to change
+// them. Choose the real app id (a reverse domain you control, e.g.
+// com.yourcompany.crewreports) before the first store upload: it can't change after.
 const config: CapacitorConfig = {
-  appId: 'com.pinetreeworkflow.crewreports',
-  appName: 'Crew Reports',
+  appId: app.appId,
+  appName: app.appName,
   webDir: 'dist',
   plugins: {
-    SplashScreen: { launchAutoHide: true },
+    SplashScreen: { launchAutoHide: true, backgroundColor: app.themeColor },
   },
 };
 

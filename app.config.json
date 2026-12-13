@@ -1,0 +1,12 @@
+{
+  "appId": "com.pinetreeworkflow.crewreports",
+  "appName": "Crew Reports",
+  "fullName": "Crew Daily Reports",
+  "version": "1.0.0",
+  "themeColor": "#8b3dff",
+  "permissions": {
+    "camera": "Take photos of site work for your daily report.",
+    "photos": "Attach photos of site work to your daily report.",
+    "location": "Record where site photos were taken and show your position on the map."
+  }
+}

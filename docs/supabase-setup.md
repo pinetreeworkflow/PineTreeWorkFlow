@@ -9,12 +9,13 @@ About 15 minutes, all in the Supabase dashboard. No secret keys are needed anywh
 
 ## 2. Create the tables and security rules
 
-Open **SQL Editor** and run these four files from `supabase/migrations/`, **in this order**. For each one, click **New query**, paste the whole file, and click **Run**:
+Open **SQL Editor** and run these five files from `supabase/migrations/`, **in this order**. For each one, click **New query**, paste the whole file, and click **Run**:
 
 1. `20261212000001_schema.sql`: tables
 2. `20261212000002_security.sql`: roles, row-level security, the invite-only sign-up rule
 3. `20261212000003_storage.sql`: the private `photos` and `avatars` buckets
 4. `20261212000004_team_functions.sql`: renaming people, changing roles, removing people
+5. `20261213000005_account_deletion.sql`: "Delete my account" in the app (required by the app stores), live Requests inbox
 
 Each should finish with "Success. No rows returned."
 
@@ -39,7 +40,7 @@ That sounds backwards for an invite-only app, but the database rejects every sig
 - **Redirect URLs**: add all of these:
   - `http://localhost:5173/**`
   - `https://reports.yourcompany.com/**` (your real web address)
-  - `com.pinetreeworkflow.crewreports://**` (the phone apps; must match `appId` in `capacitor.config.ts`)
+  - `com.pinetreeworkflow.crewreports://**` (the phone apps; must match `appId` in `app.config.json`)
 
 ## 5. Email delivery (before inviting the crews)
 
@@ -60,7 +61,13 @@ Use the **anon** or **publishable** key only. It's designed to be built into app
 
 ## Day-to-day notes
 
-- **Removing someone**: use the app's Team screen (it marks them inactive). Their reports and photos stay, and they lose all access at once. Don't delete people under Authentication → Users: deleting fails for anyone who has filed reports, on purpose, so history can't be lost by accident.
+- **Removing someone**: use the app's Team screen (it marks them inactive). Their reports and photos stay, they lose all access at once, and you can restore them later.
+- **Deleting an account**: people do this themselves in the app (Profile → Delete my account). It removes their sign-in, name, email and picture; their reports stay as "Former team member". If someone asks you to do it for them, remove them on the Team screen, then in the SQL Editor run
+  ```sql
+  update public.profiles set full_name = 'Former team member', email = '', avatar_path = null, active = false
+  where email = 'their@email.com';
+  ```
+  and delete them under Authentication → Users. (Deleting only under Authentication → Users leaves their name and email on the team list.)
 - **Work types** (Control, Boundary, Staking, …) are rows in the `work_types` table. Account owners can change them; old reports keep their values.
-- **Deleting a project** deletes its reports and photo records. The image files stay in Storage, so a later cleanup job is needed if storage space matters.
-- **Checking the rules**: `npm run test:sql` runs 96 security checks against a local Postgres (needs Postgres 16+ installed). Run it after any change to the SQL.
+- **Deleting a project** (account owners, in the app) removes its photo files from Storage first, then its reports, notes, near misses and photo records. Archiving is the undoable alternative.
+- **Checking the rules**: `npm run test:sql` runs 108 security checks against a local Postgres (needs Postgres 16+ installed). Run it after any change to the SQL.

@@ -2,75 +2,91 @@
 
 The same code runs everywhere:
 
-| Device | How people get it | What you need |
+| Device | How people get it | Where it's built |
 |---|---|---|
-| Windows, Mac, Chromebook | Install the web app from the browser (PWA) | Web hosting |
-| Android | Google Play (or install the web app from Chrome) | Android Studio on your Windows PC, Google Play developer account |
-| iPhone / iPad | Apple App Store (or Safari → Share → Add to Home Screen) | A cloud Mac build service, Apple Developer Program membership |
+| Windows, Mac, Chromebook | Install the web app from the browser (PWA) | Any static web host |
+| Android | Google Play | GitHub Actions (in GitHub's cloud) |
+| iPhone / iPad | Apple App Store (TestFlight first) | Codemagic (cloud Macs) |
 
-Capacitor 9 needs **Node.js 24 or newer** on whatever machine runs the build.
+You don't need a Mac or Android Studio. The Android and iPhone projects are generated fresh on every cloud build from two files in this repository:
 
-## 1. Web app (Windows and Mac)
+- **`app.config.json`**: the app id, name, version and the permission texts people see.
+- **`scripts/native-setup.mjs`**: adds the sign-in link handling, location permission, privacy texts, version numbers, icons and splash screens.
 
-`npm run build` produces the `dist/` folder. Host it on any static host with HTTPS, for example Netlify, Vercel or Cloudflare Pages. One setting matters: **all paths must fall back to `index.html`** (the app uses addresses like `/sign-in` and `/reset-password`). On Netlify that's a `_redirects` file with `/* /index.html 200`; Vercel and Cloudflare Pages do it automatically for single-page apps.
+## 1. Choose the app id (once, before the first store upload)
 
-Then add the address to Supabase's Site URL and Redirect URLs ([supabase-setup.md](supabase-setup.md), step 4).
+Open `app.config.json` and change `"appId"` from `com.pinetreeworkflow.crewreports` to a reverse domain you control, e.g. `com.yourcompany.crewreports`. Lowercase letters, digits and dots only. **It can't change once the app is in a store.** Then:
 
-People install it from:
+- In Supabase → Authentication → URL Configuration → Redirect URLs, add `com.yourcompany.crewreports://sign-in` and `com.yourcompany.crewreports://reset-password` (see [supabase-setup.md](supabase-setup.md)).
+- In `codemagic.yaml`, set `bundle_identifier` to the same id.
+
+Also in `app.config.json`:
+- `appName`: the name under the icon (keep it short, about 12 characters).
+- `version`: raise it for each release you publish (e.g. `1.0.1`, `1.1.0`). Build numbers go up by themselves.
+
+The icon and splash images are in `assets/` (made from `public/icons/icon.svg`). Replace them with your company's artwork if you like, keeping the same sizes.
+
+## 2. Web app (Windows and Mac)
+
+`npm run build` makes the `dist/` folder. Host it on any static host with HTTPS (Netlify, Vercel, Cloudflare Pages…). Two settings matter:
+
+- **All paths fall back to `index.html`** (the app uses addresses like `/sign-in`). On Netlify that's a `_redirects` file with `/* /index.html 200`; Vercel and Cloudflare Pages do it for single-page apps.
+- The host's build settings need `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (and `VITE_PUBLIC_APP_URL` set to the site's own address).
+
+Add the address to Supabase's Site URL and Redirect URLs. People install it from:
 - **Windows**: Edge or Chrome → the install icon in the address bar.
 - **Mac**: Safari → File → Add to Dock, or Chrome's install icon.
 
-## 2. Choose the app id (once, before anything else)
+The privacy policy is at `https://<your address>/privacy.html` once you've filled in `public/privacy.html`.
 
-`capacitor.config.ts` has `appId: 'com.pinetreeworkflow.crewreports'`. Change it now to a reverse domain you control (e.g. `com.yourcompany.crewreports`). It **cannot change** once the app is in the stores. Use the same value for `NATIVE_URL_SCHEME` in `src/config.ts` and in Supabase's Redirect URLs.
+## 3. Android with GitHub Actions
 
-## 3. Android (from your Windows PC)
+### Test build (no Google account needed yet)
 
-1. Install [Android Studio](https://developer.android.com/studio) and Node.js 24.
-2. In the project folder:
+1. In the GitHub repository: **Settings → Secrets and variables → Actions → Variables** tab, add:
+   - `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the same values as your `.env.local`; the anon key is public by design)
+   - `VITE_PUBLIC_APP_URL`: your web app's address (optional)
+2. **Actions** tab → **Android build** → **Run workflow**.
+3. When it finishes (about 10 minutes), download the `android-…` artifact. It contains an `.apk` you can install on an Android phone to try (allow "install unknown apps" when asked).
+
+### Google Play builds
+
+1. Create an **upload key** once. On any computer with Java (or in Android Studio: Build → Generate Signed Bundle → Create new), run:
    ```
-   npm install
-   npx cap add android        # once; creates the android/ folder (commit it)
-   npm run cap:android        # builds, copies into android/, opens Android Studio
+   keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
    ```
-3. Add the sign-in link handler to `android/app/src/main/AndroidManifest.xml`, inside the main `<activity>`:
-   ```xml
-   <intent-filter android:autoVerify="false">
-     <action android:name="android.intent.action.VIEW" />
-     <category android:name="android.intent.category.DEFAULT" />
-     <category android:name="android.intent.category.BROWSABLE" />
-     <data android:scheme="com.pinetreeworkflow.crewreports" />
-   </intent-filter>
-   ```
-4. Photos record where they were taken, so add location permission to the same file, above `<application>`:
-   ```xml
-   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-   ```
-5. Run it on a phone with USB debugging, or in the emulator.
-6. For Google Play: **Build → Generate Signed App Bundle**, then upload the `.aab` in the [Play Console](https://play.google.com/console). Keep the signing key safe; Play App Signing is recommended.
+   Keep `upload.jks` and its passwords somewhere safe (a password manager). Never commit it.
+2. Turn it into text: `base64 -w0 upload.jks` (Mac: `base64 -i upload.jks`; Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload.jks"))`).
+3. In GitHub: **Settings → Secrets and variables → Actions → Secrets**, add `ANDROID_KEYSTORE_BASE64` (the text), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
+4. Run **Android build** again. The artifact now contains a signed `.aab`.
+5. In the [Play Console](https://play.google.com/console) ($25 one-time), create the app, turn on **Play App Signing**, and upload the `.aab` to **Testing → Internal testing** first, then Production.
 
-## 4. iPhone without a Mac
+Each run's build number is GitHub's run number, so it always goes up. If Play ever says a version code is already used, add a repository variable `ANDROID_BUILD_OFFSET` (e.g. `100`).
 
-Apple only builds iPhone apps on macOS, so a cloud service runs the Mac part. Two good options:
+## 4. iPhone without a Mac (Codemagic)
 
-- **Codemagic** (codemagic.io): has a Capacitor/Ionic workflow, a free monthly allowance of Mac build minutes, and handles signing with an App Store Connect API key. It can upload straight to TestFlight.
-- **GitHub Actions** with a `macos` runner: free minutes are limited for private repositories and Mac minutes count extra, but everything stays in GitHub.
+1. Join the **Apple Developer Program** ($99/year) at developer.apple.com. Enroll as an organization to show your company name on the App Store (needs a D-U-N-S number).
+2. In **App Store Connect → Apps → +**, create the app with the bundle id from step 1 (register it under Certificates, Identifiers & Profiles → Identifiers if it isn't offered). Note the app's **Apple ID** number (App Information page).
+3. In **App Store Connect → Users and Access → Integrations → App Store Connect API**, create a key with the **App Manager** role. Download the `.p8` file (only possible once).
+4. Sign up at [codemagic.io](https://codemagic.io) with GitHub and add this repository.
+5. In Codemagic: **Team settings → Integrations → Developer Portal → Connect**, enter the key, and name it exactly **Crew Reports** (the name `codemagic.yaml` uses).
+6. In the app's **Environment variables**, make a group named `app_settings` with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_APP_URL` and `APP_STORE_APPLE_ID` (the number from step 2).
+7. Start the **iPhone → TestFlight** workflow. Codemagic creates the signing certificate and profile for you, builds, and uploads to TestFlight. Install **TestFlight** on an iPhone to try it, then submit for review in App Store Connect.
 
-Either way you need:
-1. An **Apple Developer Program** membership (enroll at developer.apple.com, as an organization if you want your company name on the App Store).
-2. An **App Store Connect API key** (App Store Connect → Users and Access → Integrations). You enter it in the build service's settings, never in this repository.
-3. The app record in App Store Connect with the same bundle id as `appId`.
+GitHub Actions can also build iPhone apps on its macOS runners, but signing is more manual; Codemagic is simpler without a Mac.
 
-The `ios/` folder can be generated on Windows with `npx cap add ios` and committed. CocoaPods/Swift package steps then run on the cloud Mac. Add the URL scheme (same value as `appId`) under the app target's **Info → URL Types**, and these privacy texts to `ios/App/App/Info.plist`, which Apple requires because the app uses the camera, photos and location:
+## 5. On your own computer (optional)
 
-- `NSCameraUsageDescription`: "Take photos of site work for your daily report."
-- `NSPhotoLibraryUsageDescription`: "Attach photos of site work to your daily report."
-- `NSLocationWhenInUseUsageDescription`: "Record where site photos were taken."
+Needs Node.js 24 or newer.
 
-## 5. Store review: things to have ready
+```
+npm install
+npm run native          # creates/updates android/ and ios/ from app.config.json
+npm run android         # builds and opens Android Studio (if installed)
+```
 
-- **Account deletion (Apple)**: Apple requires apps that let people create an account to also let them start deleting it from inside the app. Plan an in-app "Delete my account" request before App Store submission.
-- **Apple's "minimum functionality" rule**: apps that are only a website in a wrapper can be rejected. Offline saving, camera, GPS-tagged photos and maps help here; say so in the review notes.
-- **Review login**: both stores need a working test account. Invite a reviewer email as a User and put the password in the review notes.
-- **Privacy policy URL and data-safety forms**: you'll declare email, name, photos and precise location (used for app functionality, not tracking).
+The `android/` and `ios/` folders are generated, so they're not committed. If you ever need hand-made native changes, remove them from `.gitignore`, commit them, and keep running `npm run native` after changing `app.config.json`.
+
+## 6. Store review
+
+See [store-listing.md](store-listing.md) for the privacy answers, review notes and screenshots.

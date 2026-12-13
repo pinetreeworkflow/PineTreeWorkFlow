@@ -1,0 +1,48 @@
+# Builds the iPhone app on Codemagic's cloud Macs and sends it to TestFlight.
+# Setup (once): docs/app-builds.md, section "iPhone without a Mac".
+#
+# In Codemagic (never in this repository):
+#   Teams → Integrations → App Store Connect: add your API key, named "Crew Reports"
+#   App → Environment variables, group "app_settings":
+#       VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_PUBLIC_APP_URL (optional)
+#       APP_STORE_APPLE_ID   the app's Apple ID number (App Store Connect → App Information)
+workflows:
+  ios-testflight:
+    name: iPhone → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Crew Reports
+    environment:
+      groups:
+        - app_settings
+      ios_signing:
+        distribution_type: app_store
+        # Must match "appId" in app.config.json.
+        bundle_identifier: com.pinetreeworkflow.crewreports
+      node: 24
+      xcode: latest
+    triggering:
+      events: []   # start builds by hand from the Codemagic dashboard
+    scripts:
+      - name: Install
+        script: npm ci
+      - name: Tests
+        script: npm test
+      - name: Build the web app
+        script: npm run build
+      - name: Create the iPhone project
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          export BUILD_NUMBER=$((LATEST + 1))
+          node scripts/native-setup.mjs ios
+      - name: Signing
+        script: xcode-project use-profiles
+      - name: Build
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

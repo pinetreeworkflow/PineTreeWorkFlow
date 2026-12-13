@@ -5,6 +5,7 @@ import type { PhotoView } from '../../lib/data/projectMonth';
 import { usePhotoUrl } from '../../lib/data/photoUrls';
 import { personName } from '../../lib/data/reference';
 import { deletePhoto, updatePhotoNote } from '../../lib/reports';
+import { sharePhoto } from '../../lib/sharePhoto';
 import { Sheet, TopBar } from '../../components/Sheet';
 import { ScreenLoadBoundary } from '../../components/ScreenLoadBoundary';
 import { ConfirmButton } from '../../components/ConfirmButton';
@@ -21,14 +22,7 @@ export function PhotoSheet({ photo, me, byId, onClose }: { photo: PhotoView; me:
   async function share() {
     if (!url) return;
     try {
-      const blob = await (await fetch(url)).blob();
-      const file = new File([blob], photo.filename, { type: blob.type || 'image/jpeg' });
-      if (navigator.canShare?.({ files: [file] })) return void (await navigator.share({ files: [file] }));
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = photo.filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      await sharePhoto(url, photo.filename);
     } catch {
       /* cancelled or offline */
     }
@@ -58,7 +52,7 @@ export function PhotoSheet({ photo, me, byId, onClose }: { photo: PhotoView; me:
       ) : (
         canEdit && <button type="button" className="btn alt" onClick={() => setEditing(true)}>{photo.note ? 'Edit note' : 'Add note'}</button>
       )}
-      <button type="button" className="btn" disabled={!url} onClick={() => void share()}>Save to Camera Roll</button>
+      <button type="button" className="btn" disabled={!url} onClick={() => void share()}>Save or share photo</button>
       {canEdit && (
         <ConfirmButton confirmText="Tap again to delete" onConfirm={() => void deletePhoto(me.id, photo).then(onClose)}>
           Delete photo

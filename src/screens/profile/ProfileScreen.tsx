@@ -4,6 +4,7 @@ import { useAuth, useProfile } from '../../auth/AuthProvider';
 import { APP_NAME, ROLE_LABELS } from '../../config';
 import { outboxCounts } from '../../lib/offline/outbox';
 import { useSyncState } from '../../lib/offline/sync';
+import { appUrl } from '../../lib/data/team';
 import { changePassword, deleteMyAccount, removeAvatar, setAvatar } from '../../lib/profile';
 import { Avatar } from '../../components/Avatar';
 import { AvatarCropper } from '../../components/AvatarCropper';
@@ -112,6 +113,11 @@ export default function ProfileScreen() {
 
       <p className="hint center">Your name is set by an account owner or admin. Ask them if it needs to change.</p>
       <button type="button" className="linkbtn small-danger delete-account" onClick={() => void openDelete()}>Delete my account…</button>
+      {appUrl() && (
+        <p className="hint center">
+          <a href={`${appUrl()}/privacy.html`} target="_blank" rel="noopener noreferrer">Privacy policy</a>
+        </p>
+      )}
 
       {cropping && <AvatarCropper file={cropping} onCancel={() => setCropping(null)} onSave={(b) => void savePicture(b)} />}
       {sheet === 'password' && <PasswordSheet onClose={() => setSheet(null)} />}
