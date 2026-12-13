@@ -482,7 +482,8 @@ function avatar(m,sz){
   if(m.photoUrl){const im=el("img",{style:"width:100%;height:100%;object-fit:cover"});im.src=m.photoUrl;d.append(im)}else{const w=(m.label||m.name||"").trim().split(/\s+/).filter(Boolean);d.textContent=((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase()}
   return d;
 }
-function updProf(){const m=members.find(x=>x.id===myId),n=((m&&m.label)||myName||"Me").trim().split(/\s+/)[0];$("prof").replaceChildren(avatar(m||{label:myName},28),el("span",{text:n,style:"max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"}))}
+function updProf(){const m=members.find(x=>x.id===myId),full=((m&&m.label)||myName||"Me").trim(),role=isOwnerR?"Account owner":isAdmin?"Admin":"User";
+  $("prof").replaceChildren(avatar(m||{label:myName},34),el("span",{style:"display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2;min-width:0"},[el("span",{text:full,style:"font-weight:600;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"}),el("span",{text:role,style:"font-size:12px;color:var(--sub)"})]))}
 async function makeInvite(name,email,role,replaces){
   const id=rnd(),inv={name,email:email||"",role,replaces:replaces||"",createdAt:Date.now(),by:myName};
   await icoll.doc(id).set(inv);return {...inv,id};
