@@ -58,7 +58,7 @@ export function NearMissSheet({ id, fallback, me, byId, onClose, onPhoto }: {
       <div className="kv nmkv">
         <div>
           <small>Reported by</small>
-          <span className="who"><Avatar name={name} id={nearMiss.user_id} size={32} />{name}</span>
+          <span className="who"><Avatar name={name} id={nearMiss.user_id} path={byId.get(nearMiss.user_id)?.avatar_path} size={32} />{name}</span>
         </div>
         <div><small>Date</small>{longDate(nearMiss.occurred_on)}</div>
         {nearMiss.details && <div><small>Details</small>{nearMiss.details}</div>}

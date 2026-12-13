@@ -125,6 +125,7 @@ export type Database = {
       update_member_name: { Args: { target: string; new_name: string }; Returns: undefined };
       set_member_role: { Args: { target: string; new_role: AppRole }; Returns: undefined };
       set_member_active: { Args: { target: string; make_active: boolean }; Returns: undefined };
+      delete_my_account: { Args: Record<string, never>; Returns: undefined };
     };
     Enums: { app_role: AppRole; suggestion_status: SuggestionStatus; location_source: LocationSource };
     CompositeTypes: { [_ in never]: never };

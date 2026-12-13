@@ -18,6 +18,10 @@ import ReportForm from './screens/project/ReportForm';
 import TeamScreen from './screens/team/TeamScreen';
 import NearMissForm from './screens/project/NearMissForm';
 import NearMissList from './screens/project/NearMissList';
+import ProfileScreen from './screens/profile/ProfileScreen';
+import MyEntries from './screens/profile/MyEntries';
+import UploadsScreen from './screens/profile/UploadsScreen';
+import RequestsScreen from './screens/requests/RequestsScreen';
 
 /** Sign-in pages: once signed in, go to the app. */
 function PublicOnly({ children }: { children: ReactNode }) {
@@ -53,6 +57,13 @@ function AdminOnly({ children }: { children: ReactNode }) {
   return children;
 }
 
+/** Pages for account owners only. (The database enforces this too.) */
+function OwnerOnly({ children }: { children: ReactNode }) {
+  const { state } = useAuth();
+  if (state.status === 'ready' && state.profile.role !== 'owner') return <Navigate to="/" replace />;
+  return children;
+}
+
 export default function App() {
   if (!supabase) return <SetupNeeded />;
   return (
@@ -72,6 +83,10 @@ export default function App() {
           <Route path="/projects/:projectId/reports/:reportId/edit" element={<RequireAccess><ReportForm /></RequireAccess>} />
           <Route path="/projects/:projectId/near-misses" element={<RequireAccess><NearMissList /></RequireAccess>} />
           <Route path="/projects/:projectId/near-misses/new" element={<RequireAccess><NearMissForm /></RequireAccess>} />
+          <Route path="/profile" element={<RequireAccess><ProfileScreen /></RequireAccess>} />
+          <Route path="/profile/entries" element={<RequireAccess><MyEntries /></RequireAccess>} />
+          <Route path="/profile/uploads" element={<RequireAccess><UploadsScreen /></RequireAccess>} />
+          <Route path="/requests" element={<RequireAccess><OwnerOnly><RequestsScreen /></OwnerOnly></RequireAccess>} />
           <Route path="/team" element={<RequireAccess><AdminOnly><TeamScreen /></AdminOnly></RequireAccess>} />
           <Route path="/*" element={<RequireAccess><Home /></RequireAccess>} />
         </Routes>

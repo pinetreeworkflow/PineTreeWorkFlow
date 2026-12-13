@@ -10,6 +10,8 @@ import { localDb } from './db';
 type Tables = Database['public']['Tables'];
 export type QueueableTable = 'reports' | 'near_misses';
 export type NoteTable = 'report_notes' | 'admin_notes' | 'near_miss_notes';
+/** Tables written once and never edited: sent as insert-or-skip. */
+export type InsertTable = NoteTable | 'suggestions';
 export type EditableTable = 'reports' | 'near_misses' | 'photos';
 export type DeletableTable = EditableTable | NoteTable;
 
@@ -23,7 +25,7 @@ export type DeletableTable = EditableTable | NoteTable;
  */
 export type OutboxOp =
   | { type: 'upsert'; table: QueueableTable; row: { id: string } & Record<string, unknown> }
-  | { type: 'insert'; table: NoteTable; row: { id: string } & Record<string, unknown> }
+  | { type: 'insert'; table: InsertTable; row: { id: string } & Record<string, unknown> }
   | { type: 'update'; table: EditableTable; id: string; patch: Record<string, unknown> }
   | { type: 'delete'; table: DeletableTable; id: string; storagePath?: string }
   | { type: 'photo'; blobKey: string; row: Tables['photos']['Insert'] & { id: string; storage_path: string } };
@@ -67,7 +69,7 @@ export async function enqueueUpsert(userId: string, table: QueueableTable, row: 
   changed(true);
 }
 
-export async function enqueueInsert(userId: string, table: NoteTable, row: { id: string } & Record<string, unknown>): Promise<void> {
+export async function enqueueInsert(userId: string, table: InsertTable, row: { id: string } & Record<string, unknown>): Promise<void> {
   await (await localDb()).add('outbox', { userId, queuedAt: Date.now(), attempts: 0, op: { type: 'insert', table, row } });
   changed(true);
 }
@@ -252,4 +254,17 @@ async function doFlush(client: Client, userId: string): Promise<FlushResult> {
 
 function isNetworkError(e: unknown): boolean {
   return e instanceof TypeError || (e instanceof Error && /fetch|network|load failed/i.test(e.message));
+}
+
+/** Remove everything this person left on the device (after deleting their account). */
+export async function forgetUser(userId: string): Promise<void> {
+  const d = await localDb();
+  for (const item of await listOutbox(userId)) {
+    if (item.op.type === 'photo') await d.delete('blobs', item.op.blobKey);
+    if (item.seq !== undefined) await d.delete('outbox', item.seq);
+  }
+  for (const key of await d.getAllKeys('cache')) {
+    if (String(key).startsWith(`${userId}:`)) await d.delete('cache', key);
+  }
+  changed();
 }

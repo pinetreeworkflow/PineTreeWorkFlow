@@ -81,7 +81,7 @@ export function PersonSheet({ entry, me, canChange, online, onChanged, onShare, 
     <Sheet label={`${entryName(entry)} profile`} onClose={onClose} full>
       <TopBar left={<button type="button" className="linkbtn" onClick={onClose}>‹ Team</button>} title={entry.kind === 'invite' ? 'Invitation' : 'Profile'} />
       <div className="profile-head">
-        <Avatar name={entryName(entry)} id={entry.kind === 'member' ? entry.person.id : undefined} size={84} />
+        <Avatar name={entryName(entry)} id={entry.kind === 'member' ? entry.person.id : undefined} path={entry.kind === 'member' ? entry.person.avatar_path : null} size={84} />
         <h2>{entryName(entry)}{isMe ? ' (you)' : ''}</h2>
         <StatusBadge entry={entry} />
       </div>

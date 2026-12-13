@@ -211,6 +211,9 @@ select t.rows($$select * from public.suggestions$$, 0, 'admins cannot read the r
 select t.login(:'owner');
 select t.rows($$update public.suggestions set status = 'saved' where id = 'ffffffff-0000-0000-0000-000000000001'$$, 1, 'owner saves a suggestion for later');
 select t.rows($$select * from public.suggestions where status = 'saved' and previous_status = 'new' and status_changed_by = '11111111-1111-1111-1111-111111111111'$$, 1, 'server recorded who changed it');
+select t.login(:'user1');
+select t.ok($$insert into public.suggestions (id, user_id, body) values ('ffffffff-0000-0000-0000-000000000001', auth.uid(), 'Add a fuel log') on conflict (id) do nothing$$, 'offline retry of a suggestion is skipped, not duplicated');
+select t.rows($$select * from public.suggestions where status = 'saved'$$, 1, 'the retry did not reset the owner''s change');
 
 -- ---------- team management functions ----------
 select t.login(:'admin');
@@ -238,6 +241,27 @@ select t.ok($$select public.set_member_role(auth.uid(), 'admin')$$, 'with two ow
 select t.login(:'admin');
 select t.ok($$select public.set_member_active('44444444-4444-4444-4444-444444444444', true)$$, 'owner restores a removed user');
 select t.ok($$delete from public.projects where id = 'aaaaaaaa-0000-0000-0000-000000000002'$$, 'owner deletes a project');
+
+-- ---------- deleting your own account ----------
+\set leaver '66666666-6666-6666-6666-666666666666'
+select t.ok($$insert into public.invitations (email, full_name, role) values ('leaver@example.com', 'Lee Leaver', 'user')$$, 'owner invites someone who will leave');
+reset role;
+set role supabase_auth_admin;
+insert into auth.users (id, email) values (:'leaver', 'leaver@example.com');
+reset role;
+set role authenticated;
+select t.login(:'leaver');
+select t.ok($$insert into public.reports (project_id, user_id, report_date, tasks) values ('aaaaaaaa-0000-0000-0000-000000000001', auth.uid(), '2026-12-10', 'Leaver''s last day')$$, 'they file a report');
+select t.ok($$select public.delete_my_account()$$, 'anyone can delete their own account');
+select t.rows($$select * from public.projects$$, 0, 'after deleting, they see nothing');
+select t.login(:'admin');
+select t.rows($$select * from public.profiles where id = '66666666-6666-6666-6666-666666666666' and full_name = 'Former team member' and email = '' and not active and avatar_path is null$$, 1, 'their name and email are removed');
+select t.rows($$select * from public.reports where user_id = '66666666-6666-6666-6666-666666666666'$$, 1, 'their reports stay as company records');
+select t.ok($$insert into public.invitations (email, full_name, role) values ('leaver@example.com', 'Lee Leaver', 'user')$$, 'the same email can be invited again later');
+select t.blocked($$select public.delete_my_account()$$, 'the only account owner cannot delete their account');
+reset role;
+select t.rows($$select * from auth.users where id = '66666666-6666-6666-6666-666666666666'$$, 0, 'their sign-in is deleted');
+set role authenticated;
 reset role;
 
 -- ---------- anonymous visitors ----------
@@ -246,6 +270,7 @@ select t.login(null);
 select t.blocked($$select * from public.projects$$, 'anonymous visitors cannot read projects');
 select t.blocked($$select * from public.profiles$$, 'anonymous visitors cannot read profiles');
 select t.blocked($$select public.set_member_role('33333333-3333-3333-3333-333333333333', 'owner')$$, 'anonymous visitors cannot call team functions');
+select t.blocked($$select public.delete_my_account()$$, 'anonymous visitors cannot call account deletion');
 reset role;
 
 \echo

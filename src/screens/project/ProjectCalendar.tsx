@@ -206,7 +206,7 @@ export default function ProjectCalendar() {
               <div className="empty">{filter.size ? 'No entries match this filter on this day.' : 'No tasks reported for this day.'}</div>
             )}
             {dayReports.map((r) => (
-              <ReportRow key={r.id} report={r} name={personName(byId, r.user_id)} onOpen={() => setParam({ report: r.id }, true)} />
+              <ReportRow key={r.id} report={r} name={personName(byId, r.user_id)} avatar={byId.get(r.user_id)?.avatar_path} onOpen={() => setParam({ report: r.id }, true)} />
             ))}
             {dayPhotos.length > 0 && (
               <>
@@ -254,13 +254,13 @@ export default function ProjectCalendar() {
   );
 }
 
-function ReportRow({ report, name, onOpen }: { report: ReportView; name: string; onOpen: () => void }) {
+function ReportRow({ report, name, avatar, onOpen }: { report: ReportView; name: string; avatar?: string | null; onOpen: () => void }) {
   const title = report.work_types.length ? report.work_types.join(', ') : report.tasks || 'Entry';
   const snippet = report.work_types.length && report.tasks ? ` · ${report.tasks.slice(0, 60)}` : '';
   return (
     <button type="button" className="row task" onClick={onOpen}>
       <span className="bar" style={{ background: personColor(report.user_id) }} />
-      <Avatar name={name} id={report.user_id} />
+      <Avatar name={name} id={report.user_id} path={avatar} />
       <span className="row-main">
         <b>{title}</b>
         <small>{name}{snippet}</small>

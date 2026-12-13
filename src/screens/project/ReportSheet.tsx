@@ -32,7 +32,7 @@ export function ReportSheet({ report, photos, me, byId, onClose, onPhoto }: {
       <div className="kv">
         <div>
           <small>Completed by</small>
-          <span className="who"><Avatar name={name} id={report.user_id} size={32} />{name}</span>
+          <span className="who"><Avatar name={name} id={report.user_id} path={byId.get(report.user_id)?.avatar_path} size={32} />{name}</span>
         </div>
         {report.work_types.length > 0 && <div><small>Work type</small>{report.work_types.join(', ')}</div>}
         {report.tasks && <div><small>Tasks completed</small>{report.tasks}</div>}

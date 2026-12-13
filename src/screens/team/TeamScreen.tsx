@@ -64,7 +64,7 @@ export default function TeamScreen() {
       {team.data && !shown.length && <div className="empty">{search ? `No one matches “${q.trim()}”.` : `No ${PLURAL[tab]} yet.`}</div>}
       {shown.map((e) => (
         <button key={`${e.kind}:${entryId(e)}`} type="button" className={`row task${e.kind === 'member' && !e.person.active ? ' dimmed' : ''}`} onClick={() => setOpen({ kind: e.kind, id: entryId(e) })}>
-          <Avatar name={entryName(e)} id={e.kind === 'member' ? e.person.id : undefined} size={38} />
+          <Avatar name={entryName(e)} id={e.kind === 'member' ? e.person.id : undefined} path={e.kind === 'member' ? e.person.avatar_path : null} size={38} />
           <span className="row-main">
             <b>{entryName(e)}{e.kind === 'member' && e.person.id === me.id ? ' (you)' : ''}</b>
             <small>{search ? ROLE_LABELS[entryRole(e)] : entryEmail(e)}</small>

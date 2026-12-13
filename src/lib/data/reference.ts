@@ -20,10 +20,9 @@ export function useWorkTypes(userId: string): string[] {
   return q.data?.length ? q.data : DEFAULT_WORK_TYPES;
 }
 
+/** All projects, archived ones included (screens filter them). */
 export function useProjects(userId: string) {
-  return useCached('projects', userId, async () =>
-    must(await db().from('projects').select('*').eq('archived', false).order('name')) as Project[],
-  );
+  return useCached('projects-all', userId, async () => must(await db().from('projects').select('*').order('name')) as Project[]);
 }
 
 export function personName(byId: Map<string, Profile>, id: string): string {
