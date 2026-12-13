@@ -33,7 +33,7 @@ The original single-file prototype (the "Crew Daily Reports" artifact) is the re
 
 1. **Set up Supabase**: follow [docs/supabase-setup.md](docs/supabase-setup.md) (create the project, run the 5 SQL files, add yourself as the first owner).
 2. **Fill in your keys**: copy `.env.example` to `.env.local` and paste your Supabase Project URL and anon / publishable key. Once the web app is hosted, also set `VITE_PUBLIC_APP_URL` so invitation messages include the link.
-3. **Run it**:
+3. **Run it** (needs [Node.js](https://nodejs.org) 24 or newer):
    ```
    npm install
    npm run dev
