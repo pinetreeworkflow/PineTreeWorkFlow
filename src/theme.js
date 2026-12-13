@@ -40,13 +40,18 @@ function openBox(btn) {
   const draw = () => {
     if (view === "main") {
       box.replaceChildren(
+        head("Settings"),
+        mk("button", { type: "button", style: rowStyle(false), onclick: (e) => { e.stopPropagation(); view = "look"; draw(); } },
+          [mk("span", { text: "🎨  Appearance" }), mk("span", { text: (cur() === "dark" ? "Dark" : "Light") + "  ›", style: "color:var(--sub)" })]),
+        mk("button", { type: "button", style: rowStyle(false), onclick: (e) => { e.stopPropagation(); view = "text"; draw(); } },
+          [mk("span", { text: "Aa  Edit Text" }), mk("span", { text: "›", style: "color:var(--sub)" })]));
+    } else if (view === "look") {
+      box.replaceChildren(
+        mk("button", { type: "button", text: "‹ Back", style: "background:none;border:0;color:var(--red);font:inherit;cursor:pointer;padding:6px 10px", onclick: (e) => { e.stopPropagation(); view = "main"; draw(); } }),
         head("Appearance"),
         ...[["light", "☀️  Light"], ["dark", "🌙  Dark"]].map(([k, t]) => mk("button", {
           type: "button", text: t + (cur() === k ? "   ✓" : ""), style: rowStyle(cur() === k),
-          onclick: (e) => { e.stopPropagation(); setTheme(k); draw(); } })),
-        mk("div", { style: "height:1px;background:var(--line);margin:6px 4px" }),
-        mk("button", { type: "button", style: rowStyle(false), onclick: (e) => { e.stopPropagation(); view = "text"; draw(); } },
-          [mk("span", { text: "Aa  Edit Text" }), mk("span", { text: "›", style: "color:var(--sub)" })]));
+          onclick: (e) => { e.stopPropagation(); setTheme(k); draw(); } })));
     } else {
       const sc = getScale();
       box.replaceChildren(
