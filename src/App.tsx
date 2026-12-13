@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { supabase } from './lib/supabase';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
@@ -12,16 +12,22 @@ import CheckEmail from './screens/auth/CheckEmail';
 import ResetPassword from './screens/auth/ResetPassword';
 import NoAccess from './screens/auth/NoAccess';
 import ErrorScreen from './screens/ErrorScreen';
+import NearMissForm from './screens/project/NearMissForm';
+import NearMissList from './screens/project/NearMissList';
+import { ScreenLoadBoundary } from './components/ScreenLoadBoundary';
 import Home from './screens/Home';
 import ProjectCalendar from './screens/project/ProjectCalendar';
 import ReportForm from './screens/project/ReportForm';
-import TeamScreen from './screens/team/TeamScreen';
-import NearMissForm from './screens/project/NearMissForm';
-import NearMissList from './screens/project/NearMissList';
-import ProfileScreen from './screens/profile/ProfileScreen';
-import MyEntries from './screens/profile/MyEntries';
-import UploadsScreen from './screens/profile/UploadsScreen';
-import RequestsScreen from './screens/requests/RequestsScreen';
+
+// The map library is downloaded only when a map is opened.
+const ProjectMap = lazy(() => import('./screens/project/ProjectMap'));
+// Less-used screens load on first visit (they're cached for offline use too).
+const TeamScreen = lazy(() => import('./screens/team/TeamScreen'));
+const ProfileScreen = lazy(() => import('./screens/profile/ProfileScreen'));
+const MyEntries = lazy(() => import('./screens/profile/MyEntries'));
+const UploadsScreen = lazy(() => import('./screens/profile/UploadsScreen'));
+const RequestsScreen = lazy(() => import('./screens/requests/RequestsScreen'));
+const PhotosFolder = lazy(() => import('./screens/project/PhotosFolder'));
 
 /** Sign-in pages: once signed in, go to the app. */
 function PublicOnly({ children }: { children: ReactNode }) {
@@ -72,6 +78,8 @@ export default function App() {
         <DeepLinkHandler />
         <AndroidBackButton />
         <RecoveryRedirect />
+        <ScreenLoadBoundary>
+        <Suspense fallback={<Splash />}>
         <Routes>
           <Route path="/sign-in" element={<PublicOnly><SignIn /></PublicOnly>} />
           <Route path="/create-account" element={<PublicOnly><CreateAccount /></PublicOnly>} />
@@ -83,6 +91,8 @@ export default function App() {
           <Route path="/projects/:projectId/reports/:reportId/edit" element={<RequireAccess><ReportForm /></RequireAccess>} />
           <Route path="/projects/:projectId/near-misses" element={<RequireAccess><NearMissList /></RequireAccess>} />
           <Route path="/projects/:projectId/near-misses/new" element={<RequireAccess><NearMissForm /></RequireAccess>} />
+          <Route path="/projects/:projectId/map" element={<RequireAccess><ProjectMap /></RequireAccess>} />
+          <Route path="/projects/:projectId/photos" element={<RequireAccess><PhotosFolder /></RequireAccess>} />
           <Route path="/profile" element={<RequireAccess><ProfileScreen /></RequireAccess>} />
           <Route path="/profile/entries" element={<RequireAccess><MyEntries /></RequireAccess>} />
           <Route path="/profile/uploads" element={<RequireAccess><UploadsScreen /></RequireAccess>} />
@@ -90,6 +100,8 @@ export default function App() {
           <Route path="/team" element={<RequireAccess><AdminOnly><TeamScreen /></AdminOnly></RequireAccess>} />
           <Route path="/*" element={<RequireAccess><Home /></RequireAccess>} />
         </Routes>
+        </Suspense>
+        </ScreenLoadBoundary>
       </BrowserRouter>
     </AuthProvider>
   );

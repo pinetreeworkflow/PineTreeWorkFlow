@@ -123,3 +123,9 @@ export async function updatePhotoNote(editorId: string, photoId: string, note: s
 export async function deletePhoto(editorId: string, photo: { id: string; storage_path: string }): Promise<void> {
   await enqueueDelete(editorId, 'photos', photo.id, photo.storage_path);
 }
+
+/** Put a photo on the map by hand (saved on the device first, like other edits). */
+export async function setPhotoLocation(editorId: string, photoId: string, lat: number, lng: number): Promise<void> {
+  if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180)) throw new Error('That location is off the map.');
+  await enqueueUpdate(editorId, 'photos', photoId, { lat, lng, location_source: 'manual' });
+}

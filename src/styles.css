@@ -291,3 +291,36 @@ ul.plain li { margin: 6px 0; }
 .err-text { color: var(--danger) !important; }
 a.chip { text-decoration: none; }
 .card .btn.alt { background: var(--bg); }
+
+/* Maps */
+.mapview { width: 100%; height: 100%; background: #d9dee2; isolation: isolate; }
+.map-dot span { display: block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); box-sizing: border-box; }
+.map-pin span { display: block; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; background: #ff3b30; border: 3px solid #fff; transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0,0,0,.4); box-sizing: border-box; }
+.marker-cluster div { background: #8b3dff !important; color: #fff; font-weight: 700; }
+.marker-cluster { background: rgba(139, 61, 255, 0.3) !important; }
+.loc-card { background: var(--card); border-radius: var(--radius); overflow: hidden; margin: 12px 0; }
+.loc-card .mini { height: 170px; cursor: pointer; }
+.loc-card .loc-text { padding: 10px 14px; font-size: 13px; color: var(--sub); }
+.loc-card .loc-text b { color: var(--fg); font-weight: 600; }
+.fullmap { position: fixed; inset: 0; z-index: 80; background: var(--bg); display: flex; flex-direction: column; }
+.fullmap .bar { padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px; }
+.fullmap .map-area { flex: 1; min-height: 0; position: relative; isolation: isolate; }
+.fullmap .map-foot { padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+.fullmap .map-foot .btn { margin-top: 8px; }
+.map-card { display: flex; gap: 12px; align-items: center; }
+.map-card img, .map-card .ph { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex: none; background: var(--card); }
+.map-card .row-main small { display: block; color: var(--sub); }
+.map-note { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 500; background: var(--bg); border-radius: 12px; padding: 6px 12px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; }
+.leaflet-container { font: inherit; }
+
+/* Photos folder */
+.folder-nav { display: flex; justify-content: center; gap: 6px; margin: 4px 0 12px; }
+.folder-nav .btn { width: auto; margin: 0; }
+.folder-head, .folder-row { display: grid; grid-template-columns: 1fr 128px; align-items: center; }
+.folder-head { background: var(--card); border-radius: 10px; }
+.colhead { background: none; border: 0; color: var(--sub); font: inherit; font-weight: 600; text-align: left; padding: 10px 12px; cursor: pointer; }
+.folder-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--fg); font: inherit; text-align: left; padding: 8px 0; cursor: pointer; }
+.folder-name { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-width: 0; }
+.folder-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-name img, .folder-name .ph { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; flex: none; background: var(--card); }
+.folder-date { font-size: 12px; color: var(--sub); padding: 0 8px; }

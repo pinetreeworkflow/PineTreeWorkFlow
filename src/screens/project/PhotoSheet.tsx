@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { Profile } from '../../lib/database.types';
 import { longDate } from '../../lib/dates';
 import type { PhotoView } from '../../lib/data/projectMonth';
@@ -6,9 +6,11 @@ import { usePhotoUrl } from '../../lib/data/photoUrls';
 import { personName } from '../../lib/data/reference';
 import { deletePhoto, updatePhotoNote } from '../../lib/reports';
 import { Sheet, TopBar } from '../../components/Sheet';
+import { ScreenLoadBoundary } from '../../components/ScreenLoadBoundary';
 import { ConfirmButton } from '../../components/ConfirmButton';
 
-const SOURCE = { photo: 'From the photo’s location data', device: 'Where the photo was added', manual: 'Location set by hand' };
+// The map library is only downloaded when a photo is opened.
+const PhotoLocation = lazy(() => import('../../components/map/PhotoLocation'));
 
 export function PhotoSheet({ photo, me, byId, onClose }: { photo: PhotoView; me: Profile; byId: Map<string, Profile>; onClose: () => void }) {
   const url = usePhotoUrl(photo);
@@ -40,21 +42,13 @@ export function PhotoSheet({ photo, me, byId, onClose }: { photo: PhotoView; me:
       <div className="kv">
         <div><small>Taken by</small>{personName(byId, photo.user_id || me.id)}</div>
         <div><small>Date</small>{longDate(photo.taken_on)}</div>
-        <div>
-          <small>Location</small>
-          {photo.lat != null && photo.lng != null ? (
-            <>
-              <a href={`https://www.openstreetmap.org/?mlat=${photo.lat}&mlon=${photo.lng}#map=18/${photo.lat}/${photo.lng}`} target="_blank" rel="noopener noreferrer">
-                {photo.lat.toFixed(5)}, {photo.lng.toFixed(5)} · Open in Maps
-              </a>
-              {photo.location_source && <small className="block">{SOURCE[photo.location_source]}</small>}
-            </>
-          ) : (
-            'No location recorded'
-          )}
-        </div>
         {!editing && photo.note && <div><small>Note</small>{photo.note}</div>}
       </div>
+      <ScreenLoadBoundary fallback={<div className="loc-card"><div className="loc-text">The map needs a connection the first time.</div></div>}>
+      <Suspense fallback={<div className="loc-card"><div className="loc-text">Loading map…</div></div>}>
+        <PhotoLocation key={photo.id} photo={photo} editorId={me.id} canEdit={canEdit && !!photo.id} />
+      </Suspense>
+      </ScreenLoadBoundary>
       {editing ? (
         <div className="field">
           <label htmlFor="pnote">Photo note</label>

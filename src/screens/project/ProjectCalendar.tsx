@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useProfile } from '../../auth/AuthProvider';
 import { personColor } from '../../lib/colors';
-import { addMonths, calendarDays, dayKey, isDayKey, longDate, monthStart, MONTHS, parseDay } from '../../lib/dates';
+import { addMonths, calendarDays, dayKey, isDayKey, longDate, monthRange, monthStart, MONTHS, parseDay } from '../../lib/dates';
 import { useProjectMonth, type PhotoView, type ReportView } from '../../lib/data/projectMonth';
 import { personName, useProjects, useTeam, useWorkTypes } from '../../lib/data/reference';
 import { useSyncState } from '../../lib/offline/sync';
@@ -136,6 +136,8 @@ export default function ProjectCalendar() {
 
       <nav className="toolbar">
         <Link className="btn small alt" to={`/projects/${projectId}/near-misses`}>⚠️ Near misses</Link>
+        <Link className="btn small alt" to={`/projects/${projectId}/map`}>🗺️ Map</Link>
+        <Link className="btn small alt" to={`/projects/${projectId}/photos?month=${monthRange(view).key}`}>📁 Photos</Link>
       </nav>
 
       <div className="dow" aria-hidden="true">
