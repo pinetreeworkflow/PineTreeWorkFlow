@@ -115,7 +115,8 @@ function newPassword() {
 }
 
 function notConfigured() {
-  card("Setup needed", [h("div", { style: "color:var(--sub);line-height:1.5", text: "This copy of the app isn’t connected to a database yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see the README), then rebuild." })]);
+  card("Setup needed", [h("div", { style: "color:var(--sub);line-height:1.5", text: "This copy of the app isn’t connected to a database yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see the README), then rebuild." }),
+    h("button", { cls: "btn alt", text: "Run Demo", onclick: startDemo, style: "margin-top:18px" })]);
 }
 
 // Resolves once there is a signed-in session.
