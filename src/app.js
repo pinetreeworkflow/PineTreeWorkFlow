@@ -787,7 +787,10 @@ function resolveAccess(){
   const ok=isAdmin||!!mine;
   if(ok){gotAccess=true;$("gate").hidden=true;if($("proj").hidden)$("home").hidden=false}
   else{gotAccess=false;$("home").hidden=true;$("proj").hidden=true;$("gate").hidden=false;showGate(claimError?claimError+" Enter a different code, or ask an admin for a new link.":"You don’t have access yet. Enter your invite code below, or ask an admin for your personal link.")}
-  $("team").hidden=!isAdmin;$("sugbtn").hidden=!ok||isOwnerR;$("reqbtn").hidden=!isOwnerR;updReq();$("prof").hidden=!ok;if(ok)updProf();$("linkbtn").hidden=!isAdmin;$("dots").hidden=!isAdmin;$("aibtn").hidden=!FEATURES.ai||!isOwnerR;if(ok&&!ncoll&&dbRef){ncoll=dbRef.collection("adminNotes");ncoll.onSnapshot(sn=>{const a=sn.docs.map(d=>({...d.data(),id:d.id}));adminNotes=a.filter(n=>!n.shared);sharedNotes=a.filter(n=>n.shared);if(cur)renderCal()},()=>{})}
+  $("team").hidden=!isAdmin;$("sugbtn").hidden=!ok||isOwnerR;
+  // Regular users get Suggest on the Projects row, far right. Admins keep it with the other buttons.
+  if(isAdmin){$("rightbar").prepend($("sugbtn"));$("sugbtn").style.marginLeft=""}else{$("titlerow").append($("sugbtn"));$("sugbtn").style.marginLeft="auto"}
+  $("reqbtn").hidden=!isOwnerR;updReq();$("prof").hidden=!ok;if(ok)updProf();$("linkbtn").hidden=!isAdmin;$("dots").hidden=!isAdmin;$("aibtn").hidden=!FEATURES.ai||!isOwnerR;if(ok&&!ncoll&&dbRef){ncoll=dbRef.collection("adminNotes");ncoll.onSnapshot(sn=>{const a=sn.docs.map(d=>({...d.data(),id:d.id}));adminNotes=a.filter(n=>!n.shared);sharedNotes=a.filter(n=>n.shared);if(cur)renderCal()},()=>{})}
   if(ok&&!cur)renderHome();$("sum").hidden=!FEATURES.ai||!isAdmin;fabUpd();
   if(window.__drawM)window.__drawM();
 }
