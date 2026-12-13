@@ -153,6 +153,11 @@ select t.login(:'user1');
 select t.rows($$select * from public.admin_notes$$, 0, 'users cannot see admin-only notes');
 select t.blocked($$insert into public.admin_notes (report_id, user_id, body) values ('bbbbbbbb-0000-0000-0000-000000000001', auth.uid(), 'sneaky')$$, 'users cannot add admin-only notes');
 select t.ok($$insert into public.report_notes (id, report_id, user_id, body) values ('cccccccc-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000001', auth.uid(), 'Rain after 2pm')$$, 'user adds a shared note');
+select t.ok($$insert into public.report_notes (id, report_id, user_id, body) values ('cccccccc-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000001', auth.uid(), 'Rain after 2pm')
+              on conflict (id) do nothing$$, 'offline retry of a note is skipped, not duplicated');
+select t.rows($$select * from public.report_notes where id = 'cccccccc-0000-0000-0000-000000000001'$$, 1, 'still one note after the retry');
+select t.blocked($$insert into public.report_notes (report_id, user_id, body) values ('bbbbbbbb-0000-0000-0000-000000000001', '44444444-4444-4444-4444-444444444444', 'forged')
+                   on conflict (id) do nothing$$, 'cannot add a note as someone else');
 select t.login(:'user2');
 select t.rows($$select * from public.report_notes$$, 1, 'everyone sees shared notes');
 select t.rows($$delete from public.report_notes where id = 'cccccccc-0000-0000-0000-000000000001'$$, 0, 'another user cannot delete my note');

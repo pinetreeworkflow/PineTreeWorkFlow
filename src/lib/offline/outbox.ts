@@ -8,19 +8,22 @@ import type { Database } from '../database.types';
 import { localDb } from './db';
 
 type Tables = Database['public']['Tables'];
-export type QueueableTable = 'reports' | 'near_misses' | 'report_notes' | 'near_miss_notes';
+export type QueueableTable = 'reports' | 'near_misses';
+export type NoteTable = 'report_notes' | 'admin_notes' | 'near_miss_notes';
 export type EditableTable = 'reports' | 'near_misses' | 'photos';
-export type DeletableTable = EditableTable | 'report_notes' | 'near_miss_notes';
+export type DeletableTable = EditableTable | NoteTable;
 
 /**
  * - upsert: create a row (retries update the same row). Only for your own rows:
  *   Postgres checks the "insert" rule on every upsert, so it can't edit others' rows.
+ * - insert: create a row that can never be edited (notes); a retry is skipped.
  * - update: change an existing row (how admins edit someone else's report).
  * - delete: remove a row, and for photos its file too.
  * - photo:  upload a file, then create its row.
  */
 export type OutboxOp =
   | { type: 'upsert'; table: QueueableTable; row: { id: string } & Record<string, unknown> }
+  | { type: 'insert'; table: NoteTable; row: { id: string } & Record<string, unknown> }
   | { type: 'update'; table: EditableTable; id: string; patch: Record<string, unknown> }
   | { type: 'delete'; table: DeletableTable; id: string; storagePath?: string }
   | { type: 'photo'; blobKey: string; row: Tables['photos']['Insert'] & { id: string; storage_path: string } };
@@ -64,6 +67,11 @@ export async function enqueueUpsert(userId: string, table: QueueableTable, row: 
   changed(true);
 }
 
+export async function enqueueInsert(userId: string, table: NoteTable, row: { id: string } & Record<string, unknown>): Promise<void> {
+  await (await localDb()).add('outbox', { userId, queuedAt: Date.now(), attempts: 0, op: { type: 'insert', table, row } });
+  changed(true);
+}
+
 export async function enqueueUpdate(userId: string, table: EditableTable, id: string, patch: Record<string, unknown>): Promise<void> {
   await (await localDb()).add('outbox', { userId, queuedAt: Date.now(), attempts: 0, op: { type: 'update', table, id, patch } });
   changed(true);
@@ -75,7 +83,7 @@ export async function enqueueDelete(userId: string, table: DeletableTable, id: s
   for (const item of await listOutbox(userId)) {
     const op = item.op;
     const sameRow =
-      (op.type === 'upsert' && op.table === table && op.row.id === id) ||
+      ((op.type === 'upsert' || op.type === 'insert') && op.table === table && op.row.id === id) ||
       (op.type === 'photo' && table === 'photos' && op.row.id === id) ||
       (op.type === 'update' && op.table === table && op.id === id);
     if (sameRow && !item.failed && item.attempts === 0) {
@@ -154,6 +162,12 @@ async function send(client: Client, item: OutboxItem): Promise<void> {
   if (op.type === 'upsert') {
     // Inserts on first try, updates on retries: same id → same row.
     const { error, status } = await client.from(op.table).upsert(op.row as never, { onConflict: 'id' });
+    if (error) throw isRetryable(error, status) ? new Retry(error.message) : new Error(error.message);
+    return;
+  }
+  if (op.type === 'insert') {
+    // ON CONFLICT DO NOTHING: needs no edit rights, and a retry after a dropped connection is harmless.
+    const { error, status } = await client.from(op.table).upsert(op.row as never, { onConflict: 'id', ignoreDuplicates: true });
     if (error) throw isRetryable(error, status) ? new Retry(error.message) : new Error(error.message);
     return;
   }

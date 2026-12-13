@@ -8,6 +8,7 @@ import { Sheet, TopBar } from '../../components/Sheet';
 import { Avatar } from '../../components/Avatar';
 import { ConfirmButton } from '../../components/ConfirmButton';
 import { PhotoThumbs } from './PhotoThumbs';
+import { NotesSection } from '../../components/NotesSection';
 
 /** "Task Details": one report, with Edit and Delete for its author and admins. */
 export function ReportSheet({ report, photos, me, byId, onClose, onPhoto }: {
@@ -46,14 +47,20 @@ export function ReportSheet({ report, photos, me, byId, onClose, onPhoto }: {
         </>
       )}
       {canEdit && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => navigate(`/projects/${report.project_id}/reports/${report.id}/edit`, { state: { report } })}
+        >
+          Edit entry
+        </button>
+      )}
+      <NotesSection kind="shared" parentId={report.id} me={me} byId={byId} title="Notes" subtitle="Everyone on the team can see these notes" />
+      {me.role !== 'user' && (
+        <NotesSection kind="admin" parentId={report.id} me={me} byId={byId} title="Admin notes" subtitle="Only account owners and admins can see these" />
+      )}
+      {canEdit && (
         <>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => navigate(`/projects/${report.project_id}/reports/${report.id}/edit`, { state: { report } })}
-          >
-            Edit entry
-          </button>
           <ConfirmButton confirmText="Tap again to delete" onConfirm={() => void deleteReport(me.id, report.id).then(onClose)}>
             Delete task
           </ConfirmButton>

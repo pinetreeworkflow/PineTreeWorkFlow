@@ -12,7 +12,7 @@ The original single-file prototype (the "Crew Daily Reports" artifact) is the re
 ## What's built so far
 
 - [x] Project structure, PWA setup, Capacitor config, app icons
-- [x] Database schema, row-level security and storage rules (`supabase/migrations/`), with 93 automated security checks
+- [x] Database schema, row-level security and storage rules (`supabase/migrations/`), with 96 automated security checks
 - [x] Sign-in screens: sign in, create account (invite-only), forgot / reset password, check email, no access, setup-needed
 - [x] Session handling for browsers and phone apps (deep links for email links, native session storage)
 - [x] Offline upload queue for reports and photos, with tests
@@ -21,7 +21,9 @@ The original single-file prototype (the "Crew Daily Reports" artifact) is the re
 - [x] Daily report form: date, work types, tasks, notes, several entries at once, photos with notes and GPS (from the photo, or the phone's position); edit and delete for the author and admins
 - [x] Report details and photo viewer (location link, note, save/share, delete)
 - [x] Team screen (owners and admins): Account owners / Admins / Users tabs with counts, search, invite someone and get a ready-to-send message, edit or cancel invitations, rename, change roles (owners), remove and restore people, entry and photo counts
-- [ ] Next: near-miss reporting, shared and admin-only notes, photo map and location picker, photos folder, profile, requests
+- [x] Near misses: report one (title, details, pictures) from the calendar, open it from its yellow day or the Near misses list, anyone adds notes and pictures, the reporter or an admin deletes it; works offline
+- [x] Notes on reports: shared notes everyone sees, and admin-only notes (owners and admins; those days show blue for them); notes work offline and are never duplicated on retry
+- [ ] Next: photo map and location picker, photos folder, profile, requests
 
 ## Quick start
 
@@ -44,6 +46,7 @@ Enforced by the database, not just hidden in the app. Details and the exact rule
 | Create / rename projects | ✓ | ✓ | |
 | Delete projects | ✓ | | |
 | Daily reports & photos | anyone's | anyone's | own |
+| Near misses (report, add notes & pictures) | delete any | delete any | delete own |
 | Shared notes | add; delete any | add; delete any | add; delete own |
 | Admin-only notes | ✓ | ✓ (delete own) | hidden |
 | Invite people | any role | Users only | |

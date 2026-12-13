@@ -61,16 +61,21 @@ export function usePhotoPicks() {
     return ps.map((p, i) => ({ file: ready[i].file, location: ready[i].location, note: p.note }));
   }, []);
 
-  return { picks, add, remove, setNote, collect };
+  const clear = useCallback(() => {
+    ref.current.forEach((p) => URL.revokeObjectURL(p.preview));
+    setPicks([]);
+  }, []);
+
+  return { picks, add, remove, setNote, collect, clear };
 }
 
-export function PhotoPicker({ state }: { state: ReturnType<typeof usePhotoPicks> }) {
+export function PhotoPicker({ state, label = 'Photos' }: { state: ReturnType<typeof usePhotoPicks>; label?: string }) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <div className="field">
-      <label>Photos</label>
+      <label>{label}</label>
       <button type="button" className="btn alt" style={{ marginTop: 0 }} onClick={() => input.current?.click()}>
-        📷 Add photos
+        📷 Add {label.toLowerCase().replace(/^add /, '')}
       </button>
       <input
         ref={input}

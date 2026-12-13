@@ -67,6 +67,7 @@ export async function queuePhotos(input: {
   projectId: string;
   date: string;
   reportId: string | null;
+  nearMissId?: string | null;
   photos: PhotoToSave[];
   now?: string;
 }): Promise<string[]> {
@@ -84,6 +85,7 @@ export async function queuePhotos(input: {
         id,
         project_id: input.projectId,
         report_id: input.reportId,
+        near_miss_id: input.nearMissId ?? null,
         user_id: input.userId,
         taken_on: input.date,
         storage_path: `${input.userId}/${id}.jpg`,

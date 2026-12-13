@@ -9,10 +9,11 @@ import { must, useCached } from './useCached';
 export type ReportView = Report & { pending?: boolean };
 export type PhotoView = Photo & { pending?: boolean; localBlobKey?: string };
 
-type MonthData = { reports: Report[]; photos: Photo[]; nearMisses: NearMiss[] };
+type MonthData = { reports: Report[]; photos: Photo[]; nearMisses: NearMiss[]; adminNoteDays?: string[] };
 
 /** Apply this person's unsent saves, edits and deletions on top of the server's copy. */
 export function overlayOutbox(server: MonthData, items: OutboxItem[], projectId: string, from: string, to: string) {
+  const nearMisses = new Map<string, NearMiss & { pending?: boolean }>(server.nearMisses.map((n) => [n.id, n]));
   const reports = new Map<string, ReportView>(server.reports.map((r) => [r.id, r]));
   const photos = new Map<string, PhotoView>(server.photos.map((p) => [p.id, p]));
   const inRange = (d: unknown) => typeof d === 'string' && d >= from && d <= to;
@@ -35,7 +36,11 @@ export function overlayOutbox(server: MonthData, items: OutboxItem[], projectId:
     } else if (op.type === 'update' && op.table === 'photos') {
       const cur = photos.get(op.id);
       if (cur) photos.set(op.id, { ...cur, ...(op.patch as Partial<Photo>), pending: true });
+    } else if (op.type === 'upsert' && op.table === 'near_misses') {
+      const row = op.row as unknown as NearMiss;
+      if (row.project_id === projectId && inRange(row.occurred_on)) nearMisses.set(row.id, { ...row, pending: true });
     } else if (op.type === 'delete') {
+      if (op.table === 'near_misses') nearMisses.delete(op.id);
       if (op.table === 'reports') reports.delete(op.id);
       if (op.table === 'photos') photos.delete(op.id);
     } else if (op.type === 'photo') {
@@ -56,22 +61,37 @@ export function overlayOutbox(server: MonthData, items: OutboxItem[], projectId:
       photos.set(row.id, { ...defaults, ...row, pending: true, localBlobKey: op.blobKey } as PhotoView);
     }
   }
-  return { reports: [...reports.values()], photos: [...photos.values()] };
+  return { reports: [...reports.values()], photos: [...photos.values()], nearMisses: [...nearMisses.values()] };
 }
 
 /**
  * Everything the calendar needs for one month of one project. Works offline
  * from the last saved copy, and shows unsent work immediately.
  */
-export function useProjectMonth(projectId: string, month: Date, userId: string) {
+export function useProjectMonth(projectId: string, month: Date, userId: string, isAdmin = false) {
   const { from, to, key } = monthRange(month);
   const server = useCached<MonthData>(`month:${projectId}:${key}`, userId, async () => {
-    const [reports, photos, nearMisses] = await Promise.all([
+    const [reports, photos, nearMisses, adminNotes] = await Promise.all([
       db().from('reports').select('*').eq('project_id', projectId).gte('report_date', from).lte('report_date', to),
       db().from('photos').select('*').eq('project_id', projectId).is('near_miss_id', null).gte('taken_on', from).lte('taken_on', to),
       db().from('near_misses').select('*').eq('project_id', projectId).gte('occurred_on', from).lte('occurred_on', to),
+      // Days with admin-only notes are tinted blue for admins, as in the prototype.
+      isAdmin
+        ? db()
+            .from('admin_notes')
+            .select('report_id, reports!inner(project_id, report_date)')
+            .eq('reports.project_id', projectId)
+            .gte('reports.report_date', from)
+            .lte('reports.report_date', to)
+        : Promise.resolve({ data: [], error: null }),
     ]);
-    return { reports: must(reports), photos: must(photos), nearMisses: must(nearMisses) };
+    const noteRows = must(adminNotes as { data: unknown; error: { message: string } | null }) as Array<{ reports: { report_date: string } | null }>;
+    return {
+      reports: must(reports),
+      photos: must(photos),
+      nearMisses: must(nearMisses),
+      adminNoteDays: [...new Set(noteRows.map((n) => n.reports?.report_date).filter((d): d is string => !!d))],
+    };
   });
 
   // Unsent work on this device.
@@ -117,7 +137,7 @@ export function useProjectMonth(projectId: string, month: Date, userId: string) 
 
   const merged = useMemo(() => {
     const base = server.data ?? { reports: [], photos: [], nearMisses: [] };
-    return { ...overlayOutbox(base, queued, projectId, from, to), nearMisses: base.nearMisses };
+    return { ...overlayOutbox(base, queued, projectId, from, to), adminNoteDays: new Set(base.adminNoteDays ?? []) };
   }, [server.data, queued, projectId, from, to]);
 
   return { ...merged, loading: server.data === null && !server.stale, stale: server.stale, reload: server.reload };

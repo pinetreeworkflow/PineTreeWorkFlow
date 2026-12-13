@@ -16,6 +16,8 @@ import Home from './screens/Home';
 import ProjectCalendar from './screens/project/ProjectCalendar';
 import ReportForm from './screens/project/ReportForm';
 import TeamScreen from './screens/team/TeamScreen';
+import NearMissForm from './screens/project/NearMissForm';
+import NearMissList from './screens/project/NearMissList';
 
 /** Sign-in pages: once signed in, go to the app. */
 function PublicOnly({ children }: { children: ReactNode }) {
@@ -68,6 +70,8 @@ export default function App() {
           <Route path="/projects/:projectId" element={<RequireAccess><ProjectCalendar /></RequireAccess>} />
           <Route path="/projects/:projectId/new" element={<RequireAccess><ReportForm /></RequireAccess>} />
           <Route path="/projects/:projectId/reports/:reportId/edit" element={<RequireAccess><ReportForm /></RequireAccess>} />
+          <Route path="/projects/:projectId/near-misses" element={<RequireAccess><NearMissList /></RequireAccess>} />
+          <Route path="/projects/:projectId/near-misses/new" element={<RequireAccess><NearMissForm /></RequireAccess>} />
           <Route path="/team" element={<RequireAccess><AdminOnly><TeamScreen /></AdminOnly></RequireAccess>} />
           <Route path="/*" element={<RequireAccess><Home /></RequireAccess>} />
         </Routes>

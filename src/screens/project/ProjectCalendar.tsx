@@ -11,6 +11,7 @@ import { MonthPicker } from './MonthPicker';
 import { PhotoThumbs } from './PhotoThumbs';
 import { ReportSheet } from './ReportSheet';
 import { PhotoSheet } from './PhotoSheet';
+import { NearMissSheet } from './NearMissSheet';
 
 /** A project's month calendar and the reports for the chosen day (the prototype's main screen). */
 export default function ProjectCalendar() {
@@ -29,7 +30,9 @@ export default function ProjectCalendar() {
   const [picking, setPicking] = useState(false);
   const [filter, setFilter] = useState<Set<string>>(new Set());
 
-  const month = useProjectMonth(projectId, view, me.id);
+  const isAdmin = me.role !== 'user';
+  const month = useProjectMonth(projectId, view, me.id, isAdmin);
+  const [nmPhoto, setNmPhoto] = useState<PhotoView | null>(null);
 
   const matches = (r: ReportView) => !filter.size || r.work_types.some((t) => filter.has(t));
   const reportsByDay = useMemo(() => {
@@ -63,7 +66,8 @@ export default function ProjectCalendar() {
     if (d.getMonth() !== view.getMonth() || d.getFullYear() !== view.getFullYear()) setView(monthStart(d));
     requestAnimationFrame(() => document.getElementById('daylist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
-  const closeSheet = () => (window.history.state?.idx > 0 ? navigate(-1) : setParam({ report: null, photo: null }));
+  const closeSheet = () => (window.history.state?.idx > 0 ? navigate(-1) : setParam({ report: null, photo: null, nm: null }));
+  const openNmId = params.get('nm');
 
   const todayKey = dayKey(new Date());
   const dayReports = [...(reportsByDay.get(selected) ?? [])].sort((a, b) => personName(byId, a.user_id).localeCompare(personName(byId, b.user_id)));
@@ -83,16 +87,29 @@ export default function ProjectCalendar() {
     <main>
       <div className="projbar">
         <Link to="/" className="linkbtn">‹ Projects</Link>
-        <div className="addwrap">
-          <button
-            type="button"
-            className="addbtn"
-            aria-label="Add daily report"
-            onClick={() => navigate(`/projects/${projectId}/new?date=${selected}`)}
-          >
-            +
-          </button>
-          <span>Add daily</span>
+        <div className="addgroup">
+          <div className="addwrap">
+            <button
+              type="button"
+              className="addbtn"
+              aria-label="Add daily report"
+              onClick={() => navigate(`/projects/${projectId}/new?date=${selected}`)}
+            >
+              +
+            </button>
+            <span>Add daily</span>
+          </div>
+          <div className="addwrap">
+            <button
+              type="button"
+              className="addbtn nm"
+              aria-label="Report a near miss"
+              onClick={() => navigate(`/projects/${projectId}/near-misses/new?date=${selected}`)}
+            >
+              +
+            </button>
+            <span>Near miss</span>
+          </div>
         </div>
       </div>
 
@@ -117,6 +134,10 @@ export default function ProjectCalendar() {
       {sync.pending > 0 && <div className="sync pending">{sync.pending} item{sync.pending === 1 ? '' : 's'} waiting to upload</div>}
       {sync.failed > 0 && <div className="sync failed">{sync.failed} item{sync.failed === 1 ? '' : 's'} couldn’t upload</div>}
 
+      <nav className="toolbar">
+        <Link className="btn small alt" to={`/projects/${projectId}/near-misses`}>⚠️ Near misses</Link>
+      </nav>
+
       <div className="dow" aria-hidden="true">
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <div key={i}>{d}</div>)}
       </div>
@@ -127,8 +148,9 @@ export default function ProjectCalendar() {
           const items = out ? [] : reportsByDay.get(k) ?? [];
           const people = [...new Set(items.map((r) => r.user_id))];
           const nm = !out && nearMissDays.has(k);
-          const cls = ['cell', out && 'out', k === todayKey && 'today', k === selected && 'sel', nm && 'nm'].filter(Boolean).join(' ');
-          const label = `${longDate(k)}${items.length ? `, ${items.length} task${items.length > 1 ? 's' : ''}` : ''}${nm ? ', near miss' : ''}`;
+          const anote = !out && isAdmin && month.adminNoteDays.has(k);
+          const cls = ['cell', out && 'out', k === todayKey && 'today', k === selected && 'sel', anote && 'anote', nm && 'nm'].filter(Boolean).join(' ');
+          const label = `${longDate(k)}${items.length ? `, ${items.length} task${items.length > 1 ? 's' : ''}` : ''}${nm ? ', near miss' : ''}${anote ? ', admin note' : ''}`;
           return (
             <button key={k} type="button" className={cls} onClick={() => selectDay(d)} aria-label={label} aria-pressed={k === selected}>
               <span className="num">{d.getDate()}</span>
@@ -171,12 +193,14 @@ export default function ProjectCalendar() {
             <h2 className="dayhead">{longDate(selected)}</h2>
             {month.loading && <div className="empty">Loading…</div>}
             {dayNearMisses.map((n) => (
-              <div key={n.id} className="row nmrow">
-                <div>
+              <button key={n.id} type="button" className="row task nmrow" onClick={() => setParam({ nm: n.id }, true)}>
+                <span className="row-main">
                   <b>Near miss: {n.title}</b>
                   <small>{personName(byId, n.user_id)}</small>
-                </div>
-              </div>
+                </span>
+                {'pending' in n && n.pending ? <span className="tag pending-tag">Waiting</span> : null}
+                <span className="chev" aria-hidden="true">›</span>
+              </button>
             ))}
             {!month.loading && !dayReports.length && (
               <div className="empty">{filter.size ? 'No entries match this filter on this day.' : 'No tasks reported for this day.'}</div>
@@ -215,6 +239,17 @@ export default function ProjectCalendar() {
         />
       )}
       {openPhoto && <PhotoSheet photo={openPhoto} me={me} byId={byId} onClose={closeSheet} />}
+      {openNmId && !nmPhoto && (
+        <NearMissSheet
+          id={openNmId}
+          fallback={month.nearMisses.find((n) => n.id === openNmId)}
+          me={me}
+          byId={byId}
+          onClose={closeSheet}
+          onPhoto={setNmPhoto}
+        />
+      )}
+      {nmPhoto && <PhotoSheet photo={nmPhoto} me={me} byId={byId} onClose={() => setNmPhoto(null)} />}
     </main>
   );
 }
