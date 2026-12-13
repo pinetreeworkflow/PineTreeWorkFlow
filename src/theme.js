@@ -6,7 +6,7 @@ const mk = (tag, props = {}, kids = []) => {
   [].concat(kids).forEach((c) => c && e.append(c));
   return e;
 };
-const cur = () => document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const cur = () => document.documentElement.getAttribute("data-theme") || "dark";
 const setTheme = (t) => {
   document.documentElement.setAttribute("data-theme", t);
   try { localStorage.setItem("theme", t); } catch (e) {}
