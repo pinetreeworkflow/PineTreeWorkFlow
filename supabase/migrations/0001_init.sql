@@ -1,4 +1,4 @@
--- Crew Reports: database schema and security rules.
+-- PineTree Workflow: database schema and security rules.
 -- Run this once in the Supabase SQL Editor (or with the Supabase CLI).
 -- Every record in the app is a "doc" in a named collection. Row-level security
 -- below decides, on the server, who can read and change each collection.

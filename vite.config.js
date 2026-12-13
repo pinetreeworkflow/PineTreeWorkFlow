@@ -8,8 +8,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg", "apple-touch-icon.png"],
       manifest: {
-        name: "Crew Reports",
-        short_name: "Crew Reports",
+        name: "PineTree Workflow",
+        short_name: "PineTree Workflow",
         description: "Daily reports, photos and near misses for survey crews.",
         theme_color: "#2b0b57",
         background_color: "#2b0b57",

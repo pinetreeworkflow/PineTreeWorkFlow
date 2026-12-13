@@ -1,4 +1,4 @@
-# Crew Reports (Pine Tree Workflow)
+# PineTree Workflow
 
 Daily reports, photos, near-miss reports and shared notes for survey crews.
 One web app that installs on iPhone, Android, Windows and Mac, and can be wrapped for the
