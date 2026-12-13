@@ -29,6 +29,7 @@ function card(title, nodes) {
   g.className = "";
   g.style.cssText = "padding:60px 24px 30px;max-width:380px;margin:0 auto";
   g.replaceChildren(
+    h("img", { src: "/icon.svg", alt: "", width: "84", height: "84", style: "display:block;margin:0 auto 14px;border-radius:19px" }),
     h("h1", { text: "Crew Reports", style: "text-align:center;margin:0 0 4px;font-size:30px" }),
     h("div", { text: title, style: "text-align:center;color:var(--sub);margin-bottom:22px" }),
     ...nodes

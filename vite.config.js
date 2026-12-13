@@ -6,19 +6,19 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["icon.svg", "apple-touch-icon.png"],
       manifest: {
         name: "Crew Reports",
         short_name: "Crew Reports",
         description: "Daily reports, photos and near misses for survey crews.",
-        theme_color: "#8b3dff",
-        background_color: "#000000",
+        theme_color: "#2b0b57",
+        background_color: "#2b0b57",
         display: "standalone",
         start_url: "/",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {
