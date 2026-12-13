@@ -55,8 +55,20 @@ function signIn(note) {
   };
   pw.onkeydown = (e) => { if (e.key === "Enter") go(); };
   card("Sign in", [em, pw, h("button", { cls: "btn", text: "Sign in", onclick: go }), m,
-    h("div", { style: "display:flex;justify-content:space-between;margin-top:6px" }, [link("Create account", () => signUp()), link("Forgot password?", () => forgot())])]);
+    h("div", { style: "display:flex;justify-content:space-between;margin-top:6px" }, [link("Create account", () => signUp()), link("Forgot password?", () => forgot())]),
+    h("div", { style: "text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line, rgba(128,128,128,.25))" }, [
+      h("button", { cls: "btn alt", text: "Run Demo", onclick: startDemo }),
+      h("div", { text: "Look around with sample data. No account needed.", style: "color:var(--sub);font-size:13px;margin-top:8px" })])]);
 }
+
+function startDemo() {
+  try { sessionStorage.setItem("demoMode", "1"); } catch (e) {}
+  const g = gate();
+  g.replaceChildren(h("div", { text: "Building the demo…", style: "text-align:center;color:var(--sub);padding:90px 0" }));
+  location.reload();
+}
+const inDemo = () => { try { return sessionStorage.getItem("demoMode") === "1"; } catch (e) { return false; } };
+export { inDemo };
 
 function signUp() {
   const inv = store.get("inviteCode");
@@ -109,6 +121,7 @@ function notConfigured() {
 // Resolves once there is a signed-in session.
 export function requireSession() {
   return new Promise(async (resolve) => {
+    if (inDemo()) { resolve({ demo: true }); return; }
     if (!configured) { notConfigured(); return; }
     const recovery = /type=recovery/.test(location.hash);
     sb.auth.onAuthStateChange((ev, session) => {

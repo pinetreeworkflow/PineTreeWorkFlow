@@ -1,0 +1,30 @@
+// Boots the built app signed out, taps "Run Demo", and checks the demo company loads without touching Supabase.
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
+import http from "node:http"; import fs from "node:fs"; import path from "node:path";
+const dist = path.resolve("dist");
+const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const srv = http.createServer((q, r) => {
+  let f = path.join(dist, q.url.split("?")[0]); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(dist, "index.html");
+  r.writeHead(200, { "content-type": mime[path.extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f));
+}).listen(4174);
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+const errs = [], sbCalls = [];
+page.on("pageerror", (e) => errs.push(e.message));
+await page.route("**/*", (route) => { const u = route.request().url(); if (u.includes("supabase.co")) { sbCalls.push(u); return route.abort(); } route.continue(); });
+await page.goto("http://localhost:4174/");
+await page.getByText("Run Demo").click();
+await page.waitForSelector("#plist > *", { timeout: 60000 });
+const n = await page.locator("#plist > *").count();
+const team = await page.locator("#team").isVisible();
+await page.locator("#plist > *").first().click();
+await page.waitForSelector("#grid .cell", { timeout: 20000 });
+const cells = await page.locator("#grid .cell").count();
+const rows = await page.locator("#list > *").count();
+await page.getByText("Exit demo").click();
+await page.waitForSelector("text=Run Demo", { timeout: 10000 });
+console.log(JSON.stringify({ projects: n, ownerSeesTeam: team, calendarCells: cells, listRows: rows, supabaseCalls: sbCalls.length, errs }));
+await browser.close(); srv.close();
+process.exit(errs.length || !n || !team || !cells || sbCalls.length ? 1 : 0);

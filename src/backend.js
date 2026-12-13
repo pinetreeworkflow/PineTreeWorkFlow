@@ -132,8 +132,16 @@ const assets = {
   },
 };
 
+// Demo mode swaps in a fake in-memory backend (see demo.js). Nothing is sent to Supabase.
+let demoApi = null;
+export const setDemo = (api) => { demoApi = api; };
+export const isDemo = () => !!demoApi;
+
 export const claude = {
-  async use(name) { return ({ db, user, assets }[name]) || null; }, // downloads and sample are not available yet
+  async use(name) {
+    if (demoApi) return demoApi.use(name);
+    return ({ db, user, assets }[name]) || null; // downloads and sample are not available yet
+  },
 };
 
 export async function claimInvite(code) {
@@ -150,7 +158,11 @@ export async function ownerExists() {
   const { data } = await sb.rpc("owner_exists");
   return !!data;
 }
-export async function signOut() { await sb.auth.signOut(); location.reload(); }
+export async function signOut() {
+  if (demoApi) { try { sessionStorage.removeItem("demoMode"); sessionStorage.removeItem("demoView"); } catch (e) {} location.reload(); return; }
+  await sb.auth.signOut(); location.reload();
+}
 export async function sendPasswordReset(email) {
+  if (demoApi) return { error: null };
   return sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/" });
 }
