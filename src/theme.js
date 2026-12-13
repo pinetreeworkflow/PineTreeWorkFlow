@@ -9,7 +9,7 @@ const mk = (tag, props = {}, kids = []) => {
 const cur = () => document.documentElement.getAttribute("data-theme") || "dark";
 const setTheme = (t) => {
   document.documentElement.setAttribute("data-theme", t);
-  try { localStorage.setItem("theme", t); } catch (e) {}
+  try { localStorage.setItem("theme2", t); } catch (e) {}
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute("content", t === "dark" ? "#000000" : "#2b0b57");
 };
