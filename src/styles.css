@@ -219,3 +219,18 @@ textarea.input { resize: vertical; min-height: 48px; field-sizing: content; max-
 .pick-body small { color: var(--sub); display: block; margin-top: 4px; }
 .photo-big { background: #000; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; min-height: 200px; color: #aaa; overflow: hidden; }
 .photo-big img { max-width: 100%; max-height: 60vh; display: block; }
+
+/* ---------- team ---------- */
+.toolbar { display: flex; gap: 8px; padding: 6px 16px 0; flex-wrap: wrap; }
+.tabs { display: flex; gap: 6px; margin: 12px 0; }
+.tab { flex: 1; padding: 10px 2px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); color: var(--fg); }
+.tab.on { background: var(--accent); color: #fff; }
+.status { font-size: 13px; font-weight: 600; white-space: nowrap; flex: none; }
+.status.active { color: var(--ok); }
+.status.pending { color: var(--warn); }
+.status.removed { color: var(--sub); }
+.row.dimmed { opacity: 0.6; }
+.profile-head { text-align: center; margin: 8px 0 6px; }
+.profile-head h2 { margin: 10px 0 4px; }
+.msg { user-select: text; -webkit-user-select: text; }
+select.input { appearance: auto; min-height: 48px; }

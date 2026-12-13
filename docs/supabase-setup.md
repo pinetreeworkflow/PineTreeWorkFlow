@@ -22,7 +22,7 @@ Each should finish with "Success. No rows returned."
 
 ## 3. Let yourself in as the first Account owner
 
-Nobody can sign up without an invitation, including you. Open `supabase/seed/first_owner.sql`, put in **your** name and email, and run it in the SQL Editor. After that you invite everyone else from inside the app.
+Nobody can sign up without an invitation, including you. Open `supabase/seed/first_owner.sql`, put in **your** name and email, and run it in the SQL Editor. After that you invite everyone else from the app's **👥 Team** screen.
 
 ## 4. Sign-in settings
 

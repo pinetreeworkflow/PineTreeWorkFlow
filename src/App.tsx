@@ -15,6 +15,7 @@ import ErrorScreen from './screens/ErrorScreen';
 import Home from './screens/Home';
 import ProjectCalendar from './screens/project/ProjectCalendar';
 import ReportForm from './screens/project/ReportForm';
+import TeamScreen from './screens/team/TeamScreen';
 
 /** Sign-in pages: once signed in, go to the app. */
 function PublicOnly({ children }: { children: ReactNode }) {
@@ -43,6 +44,13 @@ function RequireAccess({ children }: { children: ReactNode }) {
   }
 }
 
+/** Pages for account owners and admins. (The database enforces this too.) */
+function AdminOnly({ children }: { children: ReactNode }) {
+  const { state } = useAuth();
+  if (state.status === 'ready' && state.profile.role === 'user') return <Navigate to="/" replace />;
+  return children;
+}
+
 export default function App() {
   if (!supabase) return <SetupNeeded />;
   return (
@@ -60,6 +68,7 @@ export default function App() {
           <Route path="/projects/:projectId" element={<RequireAccess><ProjectCalendar /></RequireAccess>} />
           <Route path="/projects/:projectId/new" element={<RequireAccess><ReportForm /></RequireAccess>} />
           <Route path="/projects/:projectId/reports/:reportId/edit" element={<RequireAccess><ReportForm /></RequireAccess>} />
+          <Route path="/team" element={<RequireAccess><AdminOnly><TeamScreen /></AdminOnly></RequireAccess>} />
           <Route path="/*" element={<RequireAccess><Home /></RequireAccess>} />
         </Routes>
       </BrowserRouter>

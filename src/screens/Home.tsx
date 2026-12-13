@@ -36,6 +36,11 @@ export default function Home() {
           <span className="role">Sign out</span>
         </button>
       </header>
+      {profile.role !== 'user' && (
+        <nav className="toolbar">
+          <Link className="btn small alt" to="/team">👥 Team</Link>
+        </nav>
+      )}
 
       <SyncBadge {...sync} />
       {stale && <div className="sync offline">Showing the last saved list. It will refresh when you’re back online.</div>}

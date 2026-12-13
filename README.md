@@ -20,12 +20,13 @@ The original single-file prototype (the "Crew Daily Reports" artifact) is the re
 - [x] Project calendar: month grid with a colored dot per person, task counts, near-miss days in yellow, work-type filter with counts, month/year picker, live updates when teammates file
 - [x] Daily report form: date, work types, tasks, notes, several entries at once, photos with notes and GPS (from the photo, or the phone's position); edit and delete for the author and admins
 - [x] Report details and photo viewer (location link, note, save/share, delete)
-- [ ] Next: photo map and location picker, photos folder, near-miss reporting, shared and admin-only notes, Team screen, profile, requests
+- [x] Team screen (owners and admins): Account owners / Admins / Users tabs with counts, search, invite someone and get a ready-to-send message, edit or cancel invitations, rename, change roles (owners), remove and restore people, entry and photo counts
+- [ ] Next: near-miss reporting, shared and admin-only notes, photo map and location picker, photos folder, profile, requests
 
 ## Quick start
 
 1. **Set up Supabase**: follow [docs/supabase-setup.md](docs/supabase-setup.md) (create the project, run the 4 SQL files, add yourself as the first owner).
-2. **Fill in your keys**: copy `.env.example` to `.env.local` and paste your Supabase Project URL and anon / publishable key.
+2. **Fill in your keys**: copy `.env.example` to `.env.local` and paste your Supabase Project URL and anon / publishable key. Once the web app is hosted, also set `VITE_PUBLIC_APP_URL` so invitation messages include the link.
 3. **Run it**:
    ```
    npm install
@@ -50,7 +51,7 @@ Enforced by the database, not just hidden in the app. Details and the exact rule
 | Rename / remove people | anyone | Users only | |
 | Requests inbox (suggestions) | ✓ | send | send |
 
-- **Invite-only**: an owner or admin enters a name, email and role. That person then creates their account with that email. Sign-ups from any other email are rejected by the database.
+- **Invite-only**: on the Team screen an owner or admin enters a name, email and role. The app then gives you a short message to send them by text or email (Copy / Share), telling them to tap "First time here? Create your account" and sign up with that email. Sign-ups from any other email are rejected by the database. (Supabase can't send a custom invitation email without a secret server key, which this app deliberately never holds.)
 - **Removing someone** marks them inactive: they lose access immediately, and their reports stay.
 - There's always at least one Account owner; the last one can't be demoted or removed.
 
@@ -74,6 +75,7 @@ src/
   screens/auth/      sign-in, create account, forgot/reset password, check email, no access
   screens/           home (project list), setup-needed, error screen
   screens/project/   calendar, daily report form, report details, photo viewer, month picker
+  screens/team/      Team screen, add person, invitation message, person profile
   lib/               Supabase client, environment check, database types, photo helpers
   lib/offline/       on-device database, upload queue, auto-sync
   lib/data/          project month, team, work types, photo links (each with an offline copy)
@@ -89,7 +91,7 @@ capacitor.config.ts  phone app id and name (choose your real app id before addin
 |---|---|
 | `npm run dev` | Run locally at http://localhost:5173 |
 | `npm run build` | Type-check and build the web app into `dist/` |
-| `npm test` | Unit tests (offline queue, calendar data, environment check) |
+| `npm test` | Unit tests (offline queue, calendar data, team rules and messages, environment check) |
 | `npm run test:sql` | Run the migrations on a throwaway local Postgres and check every security rule |
 | `npm run cap:sync` | Build and copy into the Android/iPhone projects |
 | `npm run cap:android` | Build, sync and open Android Studio |
