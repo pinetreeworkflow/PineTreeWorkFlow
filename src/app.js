@@ -1119,6 +1119,11 @@ $("search").oninput=renderHome;
 $("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal();renderList()};
 $("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal();renderList()};
 $("today").onclick=()=>{sel=new Date();view=new Date(sel.getFullYear(),sel.getMonth(),1);renderCal();renderList()};
+$("themebtn").onclick=()=>{
+  const r=document.documentElement,now=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),next=now==="dark"?"light":"dark";
+  r.setAttribute("data-theme",next);try{localStorage.setItem("theme",next)}catch(e){}
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",next==="dark"?"#000000":"#2b0b57");
+};
 renderHome();
 
 (async()=>{

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8">
 <title>PineTree Workflow</title>
 <meta name="apple-mobile-web-app-title" content="PineTree">
@@ -73,7 +74,7 @@ textarea{min-height:70px;resize:vertical}
 </head>
 <body>
 <div id="gate" class="empty" style="padding:90px 24px">Signing in…</div>
-<div id="home" hidden><div class="hdr" style="display:block"><button id="prof" class="sm" hidden aria-label="Profile" style="padding:4px 16px 4px 4px;display:flex;align-items:center;gap:10px;min-width:200px"></button><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><div style="display:flex;gap:6px;align-items:center"><button id="linkbtn" class="sm" hidden>🔗 Link</button><button id="team" class="sm" hidden>👥 Team</button></div><div id="rightbar" style="display:flex;gap:6px;align-items:center"><button id="sugbtn" class="sm" hidden>💡 Suggest</button><button id="reqbtn" class="sm" hidden style="position:relative">📥 Requests</button><button id="aibtn" class="sm" hidden>✨ AI</button></div></div></div>
+<div id="home" hidden><div class="hdr" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button id="prof" class="sm" hidden aria-label="Profile" style="padding:4px 16px 4px 4px;display:flex;align-items:center;gap:10px;min-width:200px"></button><button id="themebtn" class="sm" aria-label="Switch between dark and light mode" title="Dark / light mode" style="font-size:15px;padding:6px 10px;line-height:1">✎</button></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><div style="display:flex;gap:6px;align-items:center"><button id="linkbtn" class="sm" hidden>🔗 Link</button><button id="team" class="sm" hidden>👥 Team</button></div><div id="rightbar" style="display:flex;gap:6px;align-items:center"><button id="sugbtn" class="sm" hidden>💡 Suggest</button><button id="reqbtn" class="sm" hidden style="position:relative">📥 Requests</button><button id="aibtn" class="sm" hidden>✨ AI</button></div></div></div>
 <div id="titlerow" style="display:flex;align-items:baseline;gap:12px;padding:0 16px;margin:14px 0 4px"><h1 id="homeTitle" style="margin:0;font-size:40px;font-weight:800;letter-spacing:-.5px">Projects</h1><button id="dots" class="sm" hidden style="font-size:12px;padding:4px 9px;white-space:nowrap">Edit projects</button></div>
 <div style="padding:4px 16px 8px"><input id="search" type="search" placeholder="Search projects"></div>
 <div class="list" id="plist"></div></div>
