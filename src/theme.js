@@ -15,8 +15,8 @@ const setTheme = (t) => {
 };
 
 export function themeButton(style = "") {
-  return mk("button", { class: "sm themebtn", type: "button", "aria-label": "Switch between dark and light mode", title: "Dark / light mode", text: "✎",
-    style: "font-size:15px;padding:6px 10px;line-height:1;flex:none;" + style });
+  return mk("button", { class: "sm themebtn", type: "button", "aria-label": "Switch between dark and light mode", title: "Dark / light mode", text: "⚙︎",
+    style: "font-size:17px;padding:5px 10px;line-height:1;flex:none;" + style });
 }
 
 function closeBox() { const b = document.getElementById("themebox"); if (b) b.remove(); document.removeEventListener("pointerdown", outside, true); }
