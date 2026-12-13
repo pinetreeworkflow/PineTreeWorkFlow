@@ -1,5 +1,6 @@
 // Sign-in, account creation, password reset. Renders into #gate before the app starts.
 import { sb, configured, sendPasswordReset } from "./backend.js";
+import { themeButton } from "./theme.js";
 
 const store = { get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
@@ -29,6 +30,7 @@ function card(title, nodes) {
   g.className = "";
   g.style.cssText = "padding:60px 24px 30px;max-width:380px;margin:0 auto";
   g.replaceChildren(
+    themeButton("position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px"),
     h("img", { src: "/icon.svg", alt: "", width: "84", height: "84", style: "display:block;margin:0 auto 14px;border-radius:19px" }),
     h("h1", { text: "PineTree Workflow", style: "text-align:center;margin:0 0 4px;font-size:30px" }),
     h("div", { text: title, style: "text-align:center;color:var(--sub);margin-bottom:22px" }),

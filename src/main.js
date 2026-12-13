@@ -1,6 +1,9 @@
 import { requireSession, inDemo } from "./auth.js";
 import { setDemo } from "./backend.js";
+import { initTheme } from "./theme.js";
 import { registerSW } from "virtual:pwa-register";
+
+initTheme();
 
 registerSW({ immediate: true });
 

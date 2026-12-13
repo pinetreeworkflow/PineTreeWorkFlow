@@ -1119,18 +1119,6 @@ $("search").oninput=renderHome;
 $("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal();renderList()};
 $("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal();renderList()};
 $("today").onclick=()=>{sel=new Date();view=new Date(sel.getFullYear(),sel.getMonth(),1);renderCal();renderList()};
-const curTheme=()=>document.documentElement.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-const setTheme=t=>{document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("theme",t)}catch(e){}
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#000000":"#2b0b57")};
-function closeThemeBox(){const b=document.getElementById("themebox");if(b)b.remove();document.removeEventListener("pointerdown",themeOutside,true)}
-function themeOutside(e){const b=document.getElementById("themebox");if(b&&!b.contains(e.target)&&e.target!==$("themebtn"))closeThemeBox()}
-$("themebtn").onclick=()=>{
-  if(document.getElementById("themebox")){closeThemeBox();return}
-  const r=$("themebtn").getBoundingClientRect(),box=el("div",{id:"themebox",role:"dialog","aria-label":"Appearance",style:"position:fixed;z-index:60;top:"+(r.bottom+8)+"px;right:"+Math.max(8,innerWidth-r.right)+"px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:8px;min-width:170px"});
-  const draw=()=>{box.replaceChildren(el("div",{text:"Appearance",style:"font-size:12px;color:var(--sub);padding:4px 10px 6px"}),
-    ...[["light","☀️  Light"],["dark","🌙  Dark"]].map(([k,t])=>el("button",{text:t+(curTheme()===k?"   ✓":""),style:"display:block;width:100%;text-align:left;font:inherit;border:0;border-radius:10px;padding:11px 10px;cursor:pointer;color:var(--fg);background:"+(curTheme()===k?"var(--card)":"transparent")+(curTheme()===k?";font-weight:600":""),onclick:()=>{setTheme(k);draw()}})))};
-  draw();document.body.append(box);setTimeout(()=>document.addEventListener("pointerdown",themeOutside,true),0);
-};
 renderHome();
 
 (async()=>{
